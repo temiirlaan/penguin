@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Пингвин с горки</title>
-<meta name="claude:search" content="Браузерная 3D-игра: розовый плюшевый пингвин с бантиком скользит на животе по снежному склону на закате. Есть семь скинов: розовая пингвиниха, классический пингвин в красном шарфе, Гермиона, Снейп, Беллатриса, Волан-де-Морт и золотой в короне, который покупается за собранную рыбу. Потерянную жизнь можно вернуть, подобрав сердечко на дороге. Игрок рулит влево и вправо, прыгает через камни и брёвна, объезжает ёлки и собирает рыбу. Дорога огорожена полосатым забором. Каждые несколько сотен метров появляется босс, летающая голова, и кидается сердечками. С каждой победой он меняет облик: простак, k-pop айдол, демон в чёрной шляпе. Между боями за забором видна история пары: предложение, глэмпинг, свадьба, Египет, Стамбул и новый дом. Есть три жизни, трамплины и рекорд. На телефоне можно выбрать управление: касанием или стрелками. Бесконечный раннер, endless runner, лоу-поли, Three.js.">
+<meta name="claude:search" content="Браузерная 3D-игра: розовый плюшевый пингвин с бантиком скользит на животе по снежному склону на закате. Есть семь скинов: розовая пингвиниха, классический пингвин в красном шарфе, Гермиона, а за собранную рыбу можно купить Снейпа, Беллатрису, Волан-де-Морта и золотого в короне. Потерянную жизнь можно вернуть, подобрав сердечко на дороге. Игрок рулит влево и вправо, прыгает через камни и брёвна, объезжает ёлки и собирает рыбу. Дорога огорожена полосатым забором. Каждые несколько сотен метров появляется босс, летающая голова, и кидается сердечками. С каждой победой он меняет облик: простак, k-pop айдол, демон в чёрной шляпе. Между боями за забором видна история пары: предложение, глэмпинг, свадьба, Египет, Стамбул и новый дом. Есть три жизни, трамплины и рекорд. На телефоне можно выбрать управление: касанием или стрелками. Бесконечный раннер, endless runner, лоу-поли, Three.js.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2b1f4d;--snow:#fff6f0;--hot:#e8374a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
@@ -36,7 +36,7 @@ h1{margin:0;font-weight:900;font-size:clamp(36px,8vw,60px);line-height:1.05}
 #skins svg{width:40px;height:40px;display:block;margin:auto}
 #skins .lock{display:none}
 #skins .locked .lock{display:block}
-#skins .locked .bird{opacity:.55}
+#skins .locked svg>:not(.lock){opacity:.55}
 #extras{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center;margin:auto 0 10px;padding-top:16px}
 #purse,#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--snow);border-radius:14px;padding:4px 6px 4px 14px;min-height:52px}
 #purse{padding-right:14px}
@@ -82,7 +82,7 @@ body:not([data-mode=play]) #pause,body:not([data-mode=play]) #pad,body:not(.touc
       <button data-skin="snape" aria-label="Снейп" title="Снейп"><svg viewBox="0 0 44 44"><path d="M22 3C10 3 7 13 7 21v15h30V21C37 13 34 3 22 3z" fill="#17141d"/><path d="M22 9c-7 2-10 8-10 15 0 8 5 12 10 12s10-4 10-12c0-7-3-13-10-15z" fill="#f3ead6"/><path d="M13 19l7 3M31 19l-7 3" stroke="#17141d" stroke-width="2.200" stroke-linecap="round"/><circle cx="17" cy="24" r="1.800" fill="#15122b"/><circle cx="27" cy="24" r="1.800" fill="#15122b"/><path d="M18 26h8l-3 9q-3-1-5-9z" fill="#d9952f"/><path d="M5 43l5-9q12 7 24 0l5 9z" fill="#2c2735"/></svg></button>
       <button data-skin="bellatrix" aria-label="Беллатриса" title="Беллатриса"><svg viewBox="0 0 44 44"><g fill="#1b1522"><circle cx="22" cy="12" r="10"/><circle cx="11" cy="14" r="8"/><circle cx="33" cy="14" r="8"/><circle cx="7" cy="25" r="7"/><circle cx="37" cy="25" r="7"/><circle cx="8" cy="36" r="6"/><circle cx="36" cy="36" r="6"/></g><ellipse cx="22" cy="25" rx="11" ry="12" fill="#f4e9ee"/><path d="M14 14q-6 6-5 18M31 13q5 7 4 19" stroke="#b9b2c4" stroke-width="2" fill="none"/><path d="M13 21q4-3 7 1M31 21q-4-3-7 1" stroke="#5b2a6e" stroke-width="3" fill="none"/><circle cx="17" cy="24" r="1.900" fill="#15122b"/><circle cx="27" cy="24" r="1.900" fill="#15122b"/><path d="M17.500 28h9L22 33z" fill="#a3182b"/></svg></button>
       <button data-skin="voldemort" aria-label="Волан-де-Морт" title="Волан-де-Морт"><svg viewBox="0 0 44 44"><path d="M3 43q3-14 19-14t19 14z" fill="#1f2a26"/><ellipse cx="22" cy="20" rx="14" ry="17" fill="#d5dccb"/><path d="M12 15l7 3M32 15l-7 3" stroke="#8f9a86" stroke-width="2" stroke-linecap="round"/><ellipse cx="16.500" cy="20" rx="3" ry="2.200" fill="#d5122f"/><ellipse cx="27.500" cy="20" rx="3" ry="2.200" fill="#d5122f"/><path d="M20.500 24v3M23.500 24v3" stroke="#3b4238" stroke-width="1.600" stroke-linecap="round"/><path d="M16 31q6 3 12 0" stroke="#3b4238" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M7 38q15 6 30 0" stroke="#3f8f4f" stroke-width="4" fill="none" stroke-linecap="round"/></svg></button>
-      <button data-skin="gold" aria-label="Золотой пингвин" title="Золотой пингвин"><svg viewBox="0 0 44 44"><g class="bird"><circle cx="22" cy="25" r="17" fill="#f2b21c"/><ellipse cx="22" cy="29" rx="12" ry="10" fill="#fff6d8"/><path d="M8 21h28v3q-3 5-8 4-4-1-6-5-2 4-6 5-5 1-8-4z" fill="#15122b"/><path d="M17 29h10l-5 6z" fill="#ff8a1f"/><path d="M12 10V1l5 4 5-5 5 5 5-4v9z" fill="#c98500"/></g><g class="lock"><circle cx="34" cy="34" r="10" fill="#2b1f4d"/><path d="M31 33v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="29" y="33" width="10" height="7" rx="1.500" fill="#fff"/></g></svg></button>
+      <button data-skin="gold" aria-label="Золотой пингвин" title="Золотой пингвин"><svg viewBox="0 0 44 44"><g class="bird"><circle cx="22" cy="25" r="17" fill="#f2b21c"/><ellipse cx="22" cy="29" rx="12" ry="10" fill="#fff6d8"/><path d="M8 21h28v3q-3 5-8 4-4-1-6-5-2 4-6 5-5 1-8-4z" fill="#15122b"/><path d="M17 29h10l-5 6z" fill="#ff8a1f"/><path d="M12 10V1l5 4 5-5 5 5 5-4v9z" fill="#c98500"/></g></svg></button>
     </div></div>
   <div id="extras">
     <div id="purse"><span id="money" aria-live="polite"></span><button id="buy" hidden></button></div>
@@ -468,13 +468,14 @@ function flap(t, sway) {
     part(g, G.ball, M.red, [x * 1.02, 1.82, z], [.05, .05, .05]);
   }
 }
-/* копилка и магазин: золотой можно примерить, но ехать в нём только после покупки */
-const PRICE = 200, store = {
+/* копилка и магазин: платный скин можно примерить, но ехать в нём только после покупки */
+const PRICES = {snape: 80, bellatrix: 120, voldemort: 150, gold: 200}, store = {
   get(k) { try { return localStorage.getItem('penguin-' + k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem('penguin-' + k, v); } catch {} }
 };
-let bank = Math.max(0, Math.floor(+store.get('bank')) || 0), rich = store.get('gold') === '1', worn = 'pink', look = 'pink';
-const mine = name => name !== 'gold' || rich;
+let bank = Math.max(0, Math.floor(+store.get('bank')) || 0), worn = 'pink', look = 'pink';
+const bought = new Set(Object.keys(PRICES).filter(k => store.get(k) === '1'));
+const mine = name => !PRICES[name] || bought.has(name);
 /* дописывает только новую рыбу, чтобы вторая открытая вкладка не затёрла копилку */
 let saved = bank;
 function save() {
@@ -483,16 +484,18 @@ function save() {
   saved = bank; store.set('bank', bank);
 }
 const skins = [...document.querySelectorAll('#skins button')];
+for (const b of skins) if (PRICES[b.dataset.skin]) b.firstElementChild.insertAdjacentHTML('beforeend',
+  '<g class="lock"><circle cx="34" cy="34" r="10" fill="#2b1f4d"/><path d="M31 33v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="29" y="33" width="10" height="7" rx="1.500" fill="#fff"/></g>');
 function shop() {
-  const trying = !mine(look);
+  const trying = !mine(look), price = PRICES[look];
   $('money').textContent = !trying ? `Рыба в копилке: ${bank}`
-    : bank >= PRICE ? 'Рыбы хватает!' : `Золотой стоит ${PRICE} рыб. Осталось собрать: ${PRICE - bank}`;
-  $('buy').hidden = !trying || bank < PRICE;
-  $('buy').textContent = `Купить за ${PRICE} рыб`;
+    : bank >= price ? `Рыба в копилке: ${bank}` : `Цена: ${price} рыб. Осталось собрать: ${price - bank}`;
+  $('buy').hidden = !trying || bank < price;
+  $('buy').textContent = `Купить за ${price} рыб`;
   for (const b of skins) {
     b.setAttribute('aria-pressed', b.dataset.skin === look);
     b.classList.toggle('locked', !mine(b.dataset.skin));
-    if (b.dataset.skin === 'gold') b.setAttribute('aria-label', rich ? 'Золотой пингвин' : `Золотой пингвин, закрыт, цена ${PRICE} рыб`);
+    b.setAttribute('aria-label', b.title + (mine(b.dataset.skin) ? '' : `, закрыт, цена ${PRICES[b.dataset.skin]} рыб`));
   }
 }
 function wear(name) {
@@ -508,13 +511,13 @@ function wear(name) {
 }
 for (const b of skins) b.onclick = () => {
   wear(b.dataset.skin);
-  (!mine(look) && bank >= PRICE ? $('buy') : $('go')).focus({preventScroll: true});
+  (!mine(look) && bank >= PRICES[look] ? $('buy') : $('go')).focus({preventScroll: true});
 };
 $('buy').onclick = () => {
-  if (rich || bank < PRICE) return;
-  bank -= PRICE; rich = true;
-  save(); store.set('gold', '1');
-  wear('gold'); beep(600, 1800, .4, 'triangle');
+  if (mine(look) || bank < PRICES[look]) return;
+  bank -= PRICES[look]; bought.add(look);
+  save(); store.set(look, '1');
+  wear(look); beep(600, 1800, .4, 'triangle');
   $('go').focus({preventScroll: true});
 };
 
@@ -1348,7 +1351,7 @@ function step(dt) {
     if (u.type === 'fish') {
       if (Math.abs(S.y + .7 - o.position.y) > 1.35) continue;
       S.fish++; bank++;
-      if (bank === PRICE && !rich) pop('Хватает на золотой скин!', 2200);
+      if (Object.keys(PRICES).some(k => PRICES[k] === bank && !mine(k))) pop('Хватает на новый скин!', 2200);
       beep(700 + S.fish % 6 * 90, 1300, .12); drop(i);
     } else if (u.type === 'life') {
       if (S.y > 1.9) continue;
