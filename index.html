@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Пингвин с горки</title>
-<meta name="claude:search" content="Браузерная 3D-игра: розовый плюшевый пингвин с бантиком скользит на животе по снежному склону на закате. Есть три скина: розовая пингвиниха, классический пингвин в красном шарфе и золотой в короне, который покупается за собранную рыбу. Потерянную жизнь можно вернуть, подобрав сердечко на дороге. Игрок рулит влево и вправо, прыгает через камни и брёвна, объезжает ёлки и собирает рыбу. Дорога огорожена полосатым забором. Каждые несколько сотен метров появляется босс, летающая голова, и кидается сердечками. С каждой победой он меняет облик: простак, k-pop айдол, демон в чёрной шляпе. Между боями за забором видна история пары: предложение, глэмпинг, свадьба, Египет, Стамбул и новый дом. Есть три жизни, трамплины и рекорд. На телефоне можно выбрать управление: касанием или стрелками. Бесконечный раннер, endless runner, лоу-поли, Three.js.">
+<meta name="claude:search" content="Браузерная 3D-игра: розовый плюшевый пингвин с бантиком скользит на животе по снежному склону на закате. Есть семь скинов: розовая пингвиниха, классический пингвин в красном шарфе, Гермиона, Снейп, Беллатриса, Волан-де-Морт и золотой в короне, который покупается за собранную рыбу. Потерянную жизнь можно вернуть, подобрав сердечко на дороге. Игрок рулит влево и вправо, прыгает через камни и брёвна, объезжает ёлки и собирает рыбу. Дорога огорожена полосатым забором. Каждые несколько сотен метров появляется босс, летающая голова, и кидается сердечками. С каждой победой он меняет облик: простак, k-pop айдол, демон в чёрной шляпе. Между боями за забором видна история пары: предложение, глэмпинг, свадьба, Египет, Стамбул и новый дом. Есть три жизни, трамплины и рекорд. На телефоне можно выбрать управление: касанием или стрелками. Бесконечный раннер, endless runner, лоу-поли, Three.js.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2b1f4d;--snow:#fff6f0;--hot:#e8374a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
@@ -29,11 +29,11 @@ h1{margin:0;font-weight:900;font-size:clamp(36px,8vw,60px);line-height:1.05}
 #full{width:56px;padding:0;background:var(--snow);color:var(--ink);box-shadow:0 5px 0 #c9a9b8}
 #full svg{width:28px;height:28px;display:block;margin:auto}
 #full[hidden]{display:none}
-#skins{display:flex;gap:12px}
-#skins button{width:56px;padding:0;background:var(--snow);box-shadow:0 5px 0 #c9a9b8}
+#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center}
+#skins button{width:48px;height:48px;padding:0;background:var(--snow);box-shadow:0 5px 0 #c9a9b8}
 #skins button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:-1px}
 #skins button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#skins svg{width:44px;height:44px;display:block;margin:auto}
+#skins svg{width:40px;height:40px;display:block;margin:auto}
 #skins .lock{display:none}
 #skins .locked .lock{display:block}
 #skins .locked .bird{opacity:.55}
@@ -78,6 +78,10 @@ body:not([data-mode=play]) #pause,body:not([data-mode=play]) #pad,body:not(.touc
     <div id="skins" role="group" aria-label="Скин пингвина">
       <button data-skin="pink" aria-label="Розовая пингвиниха" title="Розовая пингвиниха"><svg viewBox="0 0 44 44"><circle cx="22" cy="23" r="18" fill="#e57fb4"/><g fill="#fff"><circle cx="15" cy="21" r="8"/><circle cx="29" cy="21" r="8"/><ellipse cx="22" cy="30" rx="15" ry="8.5"/></g><path d="M11 22q3.500-5 7 0M26 22q3.500-5 7 0" fill="none" stroke="#15122b" stroke-width="2" stroke-linecap="round"/><ellipse cx="22" cy="26.500" rx="5.500" ry="2.800" fill="#f8cb2c"/><path d="M31 8l-7-5v10zM31 8l7-5v10z" fill="#e8374a"/></svg></button>
       <button data-skin="classic" aria-label="Классический пингвин" title="Классический пингвин"><svg viewBox="0 0 44 44"><circle cx="22" cy="21" r="18" fill="#2a2752"/><ellipse cx="22" cy="25" rx="13" ry="11" fill="#fff"/><circle cx="16" cy="21" r="2.300" fill="#15122b"/><circle cx="28" cy="21" r="2.300" fill="#15122b"/><path d="M17 25h10l-5 6z" fill="#ff8a1f"/><path d="M6 33q16 9 32 0v6q-16 7-32 0z" fill="#e8374a"/></svg></button>
+      <button data-skin="hermione" aria-label="Гермиона" title="Гермиона"><svg viewBox="0 0 44 44"><path d="M22 3C8 3 3 14 4 24c0 7-2 9-1 12 5 2 33 2 38 0 1-3-1-5-1-12C41 14 36 3 22 3z" fill="#80502a"/><ellipse cx="22" cy="23" rx="12" ry="13" fill="#fff"/><path d="M10 20c1-9 8-11 12-11s11 2 12 11c-5-1-9-4-11-7-3 4-8 6-13 7z" fill="#80502a"/><circle cx="17" cy="23" r="2" fill="#15122b"/><circle cx="27" cy="23" r="2" fill="#15122b"/><path d="M17.500 27h9L22 32z" fill="#ff8a1f"/><path d="M7 35q15 6 30 0v6q-15 5-30 0z" fill="#a3182b"/><path d="M13 37l5 1v5l-5-1zM26 38l5-1v5l-5 1z" fill="#f2b21c"/></svg></button>
+      <button data-skin="snape" aria-label="Снейп" title="Снейп"><svg viewBox="0 0 44 44"><path d="M22 3C10 3 7 13 7 21v15h30V21C37 13 34 3 22 3z" fill="#17141d"/><path d="M22 9c-7 2-10 8-10 15 0 8 5 12 10 12s10-4 10-12c0-7-3-13-10-15z" fill="#f3ead6"/><path d="M13 19l7 3M31 19l-7 3" stroke="#17141d" stroke-width="2.200" stroke-linecap="round"/><circle cx="17" cy="24" r="1.800" fill="#15122b"/><circle cx="27" cy="24" r="1.800" fill="#15122b"/><path d="M18 26h8l-3 9q-3-1-5-9z" fill="#d9952f"/><path d="M5 43l5-9q12 7 24 0l5 9z" fill="#2c2735"/></svg></button>
+      <button data-skin="bellatrix" aria-label="Беллатриса" title="Беллатриса"><svg viewBox="0 0 44 44"><g fill="#1b1522"><circle cx="22" cy="12" r="10"/><circle cx="11" cy="14" r="8"/><circle cx="33" cy="14" r="8"/><circle cx="7" cy="25" r="7"/><circle cx="37" cy="25" r="7"/><circle cx="8" cy="36" r="6"/><circle cx="36" cy="36" r="6"/></g><ellipse cx="22" cy="25" rx="11" ry="12" fill="#f4e9ee"/><path d="M14 14q-6 6-5 18M31 13q5 7 4 19" stroke="#b9b2c4" stroke-width="2" fill="none"/><path d="M13 21q4-3 7 1M31 21q-4-3-7 1" stroke="#5b2a6e" stroke-width="3" fill="none"/><circle cx="17" cy="24" r="1.900" fill="#15122b"/><circle cx="27" cy="24" r="1.900" fill="#15122b"/><path d="M17.500 28h9L22 33z" fill="#a3182b"/></svg></button>
+      <button data-skin="voldemort" aria-label="Волан-де-Морт" title="Волан-де-Морт"><svg viewBox="0 0 44 44"><path d="M3 43q3-14 19-14t19 14z" fill="#1f2a26"/><ellipse cx="22" cy="20" rx="14" ry="17" fill="#d5dccb"/><path d="M12 15l7 3M32 15l-7 3" stroke="#8f9a86" stroke-width="2" stroke-linecap="round"/><ellipse cx="16.500" cy="20" rx="3" ry="2.200" fill="#d5122f"/><ellipse cx="27.500" cy="20" rx="3" ry="2.200" fill="#d5122f"/><path d="M20.500 24v3M23.500 24v3" stroke="#3b4238" stroke-width="1.600" stroke-linecap="round"/><path d="M16 31q6 3 12 0" stroke="#3b4238" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M7 38q15 6 30 0" stroke="#3f8f4f" stroke-width="4" fill="none" stroke-linecap="round"/></svg></button>
       <button data-skin="gold" aria-label="Золотой пингвин" title="Золотой пингвин"><svg viewBox="0 0 44 44"><g class="bird"><circle cx="22" cy="25" r="17" fill="#f2b21c"/><ellipse cx="22" cy="29" rx="12" ry="10" fill="#fff6d8"/><path d="M8 21h28v3q-3 5-8 4-4-1-6-5-2 4-6 5-5 1-8-4z" fill="#15122b"/><path d="M17 29h10l-5 6z" fill="#ff8a1f"/><path d="M12 10V1l5 4 5-5 5 5 5-4v9z" fill="#c98500"/></g><g class="lock"><circle cx="34" cy="34" r="10" fill="#2b1f4d"/><path d="M31 33v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="29" y="33" width="10" height="7" rx="1.500" fill="#fff"/></g></svg></button>
     </div></div>
   <div id="extras">
@@ -153,6 +157,9 @@ const M = {
   idol: mat('#f2c6a4'), idol2: mat('#e2ae8b'), idolLips: mat('#e0607a'), blue: mat('#3f6fb5'),
   demon: mat('#c3b0cf'), demon2: mat('#a08bb4'), demonLips: mat('#7a2f55'), raven: mat('#17121f'),
   eye: mat('#ffc400', {emissive: '#e08a00'}), mark: mat('#7b22d6', {emissive: '#5a14b0'}), gat: mat('#0e0c14'),
+  robe: mat('#2c2735'), cloak: mat('#1f2a26'), curls: mat('#80502a'), curls2: mat('#96632f'), ink: mat('#1b1720'), streak: mat('#b9b2c4'),
+  wine: mat('#a3182b'), honey: mat('#f2b21c'), sallow: mat('#f3ead6'), pale: mat('#d5dccb'), pale2: mat('#aab49f'), hook: mat('#d9952f'),
+  violet: mat('#5b2a6e'), snake: mat('#3f8f4f'), snake2: mat('#a9c95a'), evil: mat('#ff1f35', {emissive: '#8a0010'}),
   plush: mat('#e57fb4'), sunny: mat('#f8cb2c'), cream: mat('#fff3cf'), crown: mat('#c98500', {emissive: '#5a3300'}),
   shiny: new THREE.MeshPhongMaterial({color: lin('#f5b21a'), emissive: lin('#5a3500'), specular: lin('#fff0b0'), shininess: 55}),
   bead: mat('#d9a93a', {emissive: '#4a3000'}), lampWhite: mat('#ffffff', {emissive: '#9ab8ff'}),
@@ -259,14 +266,22 @@ scene.add(disc);
 /* ---------- Пингвин (едет на животе, головой вперёд) ---------- */
 const hero = new THREE.Group(), body = new THREE.Group();
 hero.add(body); scene.add(hero);
-const looks = {pink: new THREE.Group(), classic: new THREE.Group(), gold: new THREE.Group()}, wings = [], scarf = [];
-body.add(looks.pink, looks.classic, looks.gold);
+const looks = {}, wings = [], scarf = [], capes = [];
+for (const k of ['pink', 'classic', 'hermione', 'snape', 'bellatrix', 'voldemort', 'gold']) body.add(looks[k] = new THREE.Group());
 function wing(g, s, x, m, under) {
   const p = new THREE.Group();
   p.position.set(s * x, .7, -.3); p.userData.s = s;
   part(p, G.ball, m, [s * .42, 0, .12], [.5, .09, .24], [0, -s * .4, 0]);
   if (under) part(p, G.ball, under, [s * .42, -.035, .12], [.47, .08, .215], [0, -s * .4, 0]);
   g.add(p); wings.push(p);
+  return p;
+}
+/* хвост шарфа: развевается, поэтому живёт отдельными кусочками */
+function tail(g, colors) {
+  for (let i = 0; i < 5; i++) {
+    const p = part(g, G.box, colors[i % colors.length], [.2, 1.35, -.35 + i * .3], [.3, .08, .34]);
+    p.userData.i = i; scarf.push(p);
+  }
 }
 {
   /* классический, в шарфе */
@@ -282,7 +297,134 @@ function wing(g, s, x, m, under) {
     wing(g, s, .58, M.navy);
   }
   part(g, new THREE.TorusGeometry(.44, .13, 8, 18), M.red, [0, .88, -.6], [1, .95, 1], [.25, 0, 0]);
-  for (let i = 0; i < 5; i++) scarf.push(part(g, G.box, M.red, [.2, 1.35, -.35 + i * .3], [.3, .08, .34]));
+  tail(g, [M.red]);
+}
+/* ---------- Волшебники ---------- */
+function wizard(g, {coat, face, belly = M.white, beak = M.orange, sleeve = coat, wand = M.wood, head = coat}) {
+  const fine = new THREE.SphereGeometry(1, 36, 24);
+  part(g, fine, coat, [0, .64, 0], [.7, .56, 1.05]);
+  part(g, fine, belly, [0, .49, -.05], [.61, .47, .99]);
+  part(g, fine, head, [0, 1.02, -.95], [.5, .48, .5]);
+  part(g, fine, face, [0, .96, -1.13], [.41, .38, .37]);
+  for (const s of [-1, 1]) {
+    part(g, G.ball, beak || M.pale2, [s * .3, .42, 1.08], [.2, .09, .34], [0, s * .3, 0]);
+    const p = wing(g, s, .6, sleeve);
+    if (s > 0) part(p, G.cyl, wand, [.84, .02, -.22], [.028, .85, .028], [Math.PI / 2 - .1, 0, 0]);
+  }
+}
+/* волосы: пряди веером от макушки, спереди открывают лицо, сзади ложатся на спину */
+function mane(g, pick, {n, reach, size = 1, amp = 0, turns = 0, r = .15, long = 1}) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / (n - 1) * 2 - 1) * reach, x = Math.sin(a), c = Math.cos(a), back = Math.max(0, c), k = c < 0 ? .5 : 1;
+    const path = new THREE.CatmullRomCurve3([
+      [x * .06, 1.5, -.95], [x * .47 * size, 1.44, -.95 + c * .4 * size * k], [x * .62 * size, 1.06 + .27 * back, -.93 + c * .62 * size * k],
+      [x * .68 * size, 1.06 - .46 * long + (.2 + .46 * long) * back, -.9 + c * (.5 + .5 * long) * size * k]
+    ].map(p => new THREE.Vector3(...p)));
+    const pts = [];
+    for (let j = 0; j <= 14; j++) {
+      const t = j / 14, q = path.getPoint(t), w = t * turns * Math.PI * 2 + i * 1.7, m = amp * Math.min(1, t * 2);
+      pts.push([q.x + Math.cos(w) * m, q.y + Math.sin(w) * m, q.z + Math.sin(w + 1) * m * .5]);
+    }
+    strand(g, pick(i), pts, r, amp ? 34 : 18);
+  }
+}
+/* плащ: сетка, которая колышется на ветру */
+function cape(g, m, size = 1) {
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 8, 10), new THREE.MeshLambertMaterial({color: m.color, side: THREE.DoubleSide}));
+  o.castShadow = true; o.frustumCulled = false; o.userData = {size};
+  g.add(o); capes.push(o);
+}
+function flap(t, sway) {
+  for (const o of capes) {
+    if (!o.parent.visible) continue;
+    const p = o.geometry.attributes.position, uv = o.geometry.attributes.uv, k = o.userData.size;
+    for (let i = 0; i < p.count; i++) {
+      const u = uv.getX(i) * 2 - 1, v = 1 - uv.getY(i), x = u * (.3 + .58 * Math.sqrt(v)) * k;
+      p.setXYZ(i, x - sway * v * v * .03, 1.3 - .16 * v * v - .72 * x * x + Math.sin(t * 9 - v * 5 + u * 1.5) * .09 * v, -.62 + v * 2.1 * k);
+    }
+    p.needsUpdate = true; o.geometry.computeVertexNormals();
+  }
+}
+{
+  /* Гермиона: пышные каштановые волосы, полосатый шарф, палочка */
+  const g = looks.hermione;
+  wizard(g, {coat: M.robe, face: M.white, head: M.curls});
+  part(g, G.beak, M.orange, [0, .95, -1.6], [.13, .34, .13], [-Math.PI / 2, 0, 0]);
+  part(g, G.ball, M.curls, [0, 1.12, -.84], [.57, .47, .52]);
+  mane(g, i => i % 3 ? M.curls : M.curls2, {n: 15, reach: 2.15, size: 1.12, amp: .055, turns: 1.6, r: .17});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.black, [s * .2, 1.1, -1.44], [.062, .082, .05]);
+    part(g, G.ball, M.white, [s * .2 + .02, 1.13, -1.486], [.018, .02, .012]);
+    part(g, G.ball, M.curls, [s * .2, 1.225, -1.42], [.09, .017, .03], [0, -s * .3, s * .12]);
+    part(g, G.ball, M.blush, [s * .29, .97, -1.4], [.055, .035, .03]);
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2;
+    part(g, G.ball, i % 2 ? M.honey : M.wine, [Math.sin(a) * .46, .86 - Math.cos(a) * .04, -.66 + Math.cos(a) * .4], [.14, .14, .14]);
+  }
+  bake(g);
+  tail(g, [M.wine, M.honey]);
+}
+{
+  /* Снейп: чёрная мантия, прямые волосы на пробор, крючковатый клюв, хмурые брови */
+  const g = looks.snape;
+  wizard(g, {coat: M.robe, face: M.sallow, belly: M.ink, beak: M.hook, wand: M.black});
+  part(g, G.beak, M.hook, [0, 1, -1.58], [.13, .36, .15], [-Math.PI / 2 - .12, 0, 0]);
+  part(g, G.beak, M.hook, [0, .9, -1.735], [.055, .2, .055], [Math.PI - .25, 0, 0]);
+  part(g, G.ball, M.ink, [0, 1.12, -.86], [.54, .45, .5]);
+  mane(g, () => M.ink, {n: 17, reach: 2.55, size: .98, r: .13, long: .72});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.black, [s * .18, 1.09, -1.45], [.055, .055, .045]);
+    part(g, G.ball, M.sallow, [s * .18, 1.135, -1.46], [.085, .035, .05]);
+    part(g, G.ball, M.ink, [s * .17, 1.19, -1.455], [.12, .024, .035], [0, -s * .25, s * .38]);
+  }
+  /* белый воротничок и ряд пуговиц */
+  part(g, new THREE.TorusGeometry(.4, .06, 8, 22), M.white, [0, .84, -.72], [1, .95, 1], [.2, 0, 0]);
+  for (let i = 0; i < 5; i++) part(g, G.ball, M.streak, [0, .56 - i * .06, -.99 + i * .05], [.03, .03, .03]);
+  bake(g);
+  cape(g, M.ink, 1.08);
+}
+{
+  /* Беллатриса: огромная копна чёрных кудрей с седыми прядями, тёмные веки, корсет */
+  const g = looks.bellatrix;
+  wizard(g, {coat: M.ink, face: M.white, belly: M.violet, sleeve: M.robe, beak: M.wine, wand: M.streak});
+  part(g, G.beak, M.wine, [0, .95, -1.6], [.12, .34, .11], [-Math.PI / 2, 0, 0]);
+  part(g, G.ball, M.ink, [0, 1.18, -.82], [.64, .5, .56]);
+  mane(g, i => i === 5 || i === 16 ? M.streak : M.ink, {n: 22, reach: 2.2, size: 1.32, amp: .1, turns: 2.6, r: .13, long: 1.05});
+  mane(g, i => i === 6 ? M.streak : M.ink, {n: 11, reach: 1.7, size: 1.05, amp: .11, turns: 2.2, r: .15, long: .5});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.violet, [s * .2, 1.125, -1.425], [.12, .095, .06], [0, -s * .3, s * .2]);
+    part(g, G.ball, M.white, [s * .195, 1.1, -1.465], [.075, .055, .035]);
+    part(g, G.ball, M.black, [s * .185, 1.1, -1.495], [.036, .045, .02]);
+    part(g, G.ball, M.ink, [s * .2, 1.235, -1.42], [.12, .018, .03], [0, -s * .3, s * .3]);
+    for (let i = 0; i < 4; i++) part(g, G.box, M.streak, [0, .3 - i * .03, -.72 + i * .22], [.26, .02, .03], [0, s * .7, 0]);
+  }
+  bake(g);
+}
+{
+  /* Волан-де-Морт: лысый и бледный, вместо клюва две щёлки, красные глаза, на шее Нагайна */
+  const g = looks.voldemort;
+  wizard(g, {coat: M.cloak, face: M.pale, belly: M.ink, beak: null, wand: M.white, head: M.pale});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.pale2, [s * .19, 1.12, -1.425], [.125, .085, .06], [0, -s * .3, s * .25]);
+    part(g, G.ball, M.evil, [s * .19, 1.11, -1.462], [.085, .056, .04], [0, -s * .3, s * .25]);
+    part(g, G.ball, M.black, [s * .185, 1.11, -1.5], [.014, .05, .012]);
+    part(g, G.ball, M.pale2, [s * .18, 1.185, -1.44], [.11, .02, .03], [0, -s * .4, s * .32]);
+    part(g, G.ball, M.black, [s * .042, .975, -1.5], [.013, .045, .012], [0, 0, -s * .25]);
+  }
+  part(g, new THREE.TorusGeometry(.13, .012, 6, 16, Math.PI * .8), M.black, [0, .945, -1.475], [1, .6, 1], [.15, 0, Math.PI * 1.1]);
+  const ring = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = -.6 + i / 16 * 7.4;
+    ring.push([Math.sin(a) * .5, .84 + i * .018, -.68 + Math.cos(a) * .42]);
+  }
+  ring.push([.62, 1.28, -.95], [.62, 1.42, -1.12]);
+  strand(g, M.snake, ring, .1, 60);
+  part(g, G.ball, M.snake, [.62, 1.44, -1.2], [.12, .085, .18]);
+  for (const s of [-1, 1]) part(g, G.ball, M.honey, [.62 + s * .08, 1.49, -1.26], [.03, .03, .03]);
+  part(g, G.box, M.red, [.62, 1.42, -1.42], [.025, .012, .14]);
+  bake(g);
+  cape(g, M.cloak, 1.15);
 }
 {
   /* розовая плюшевая: белая мордочка, глаза-улыбки, жёлтые клюв и лапки, бантик */
@@ -356,6 +498,7 @@ function shop() {
 function wear(name) {
   look = looks[name] ? name : 'pink';
   for (const k in looks) looks[k].visible = k === look;
+  flap(0, 0);
   if (mine(look)) { worn = look; store.set('skin', look); }
   shop();
 }
@@ -420,8 +563,8 @@ function onFace(x, y, lift = 0) {
   return Math.sqrt(Math.max(.02, 1 - u * u - v * v)) * .9 * (1 + .1 * k) + lift;
 }
 /* прядь вдоль кривой, к концу сужается */
-function strand(h, m, points, r) {
-  const c = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), N = 18, R = 8;
+function strand(h, m, points, r, N = 18) {
+  const c = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), R = 8;
   const g = new THREE.TubeGeometry(c, N, r, R), p = g.attributes.position;
   for (let i = 0; i <= N; i++) {
     const t = i / N, q = c.getPointAt(t), k = Math.min(1, .45 + t * 2.6) * Math.min(1, .06 + (1 - t) * 2.6);
@@ -1237,7 +1380,9 @@ function animate(dt) {
   hero.rotation.y += (face - hero.rotation.y) * Math.min(1, dt * 7);
   body.visible = !(S.hurt && S.mode === 'play' && Math.floor(S.t * 12) % 2);
   wings.forEach(w => w.rotation.z = w.userData.s * (air ? .3 + Math.sin(S.t * 28) * .5 : .1 + Math.sin(S.t * 5) * .06));
-  scarf.forEach((p, i) => {
+  flap(S.t, S.vx);
+  scarf.forEach(p => {
+    const i = p.userData.i;
     p.position.y = 1.36 + Math.sin(S.t * 11 - i * 1.1) * .06 * (i + 1);
     p.position.x = .2 + Math.sin(S.t * 7 - i * .9) * .04 * i - S.vx * .008 * i * i;
   });
