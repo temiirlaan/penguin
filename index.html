@@ -48,7 +48,7 @@ h1{margin:0;font-weight:900;font-size:clamp(36px,8vw,60px);line-height:1.05}
 #ctl button[aria-pressed=true]{background:var(--ink);color:#fff}
 body:not(.touch) #ctl{display:none}
 body:not([data-mode=play]) #pause,body:not([data-mode=play]) #pad,body:not(.touch) #pad,body:not([data-ctl=pad]) #pad{display:none}
-#pad{position:fixed;inset:auto calc(16px + var(--r)) calc(22px + var(--b)) calc(16px + var(--l));display:flex;gap:12px;align-items:flex-end;pointer-events:none}
+#pad{position:fixed;inset:auto calc(16px + var(--r)) calc(clamp(40px,11vh,96px) + var(--b)) calc(16px + var(--l));display:flex;gap:12px;align-items:flex-end;pointer-events:none}
 #pad button{pointer-events:auto;touch-action:none;width:72px;height:72px;padding:0;border-radius:50%;background:rgba(255,246,240,.78);color:var(--ink);box-shadow:0 4px 0 rgba(43,31,77,.35)}
 #pad button.on{transform:translateY(3px);background:#fff;box-shadow:none}
 #pad #up{margin-left:auto;width:88px;height:88px;background:var(--hot);color:#fff;box-shadow:0 5px 0 #a81d35}
@@ -1128,11 +1128,11 @@ const S = {mode: 'menu', dist: 0, fish: 0, lives: 3, x: 0, vx: 0, y: 0, vy: 0, s
 const keys = {l: false, r: false};
 let drag = null, jumpWish = 0, overAt = -1e9;
 const buzz = ms => { try { navigator.vibrate?.(ms); } catch {} };
-const speed = () => S.mode === 'menu' ? 13 : S.mode === 'over' ? 0 : Math.min(40, 18 + S.dist / 75);
+const speed = () => S.mode === 'menu' ? 13 : S.mode === 'over' ? 0 : Math.min(25, 16 + S.dist / 300);
 const score = () => Math.floor(S.dist) + S.fish * 25 + S.bonus;
 
 function row(z) {
-  const hard = clamp(S.dist / 1800, 0, 1);
+  const hard = clamp(S.dist / 3600, 0, 1);
   /* safe — всегда свободная дорожка, соседние ряды отличаются не больше чем на одну */
   S.safe = clamp(S.safe + Math.floor(rnd(-1, 2)), 0, 6);
   const roll = Math.random();
@@ -1145,11 +1145,11 @@ function row(z) {
   /* сердечко лежит на свободной дорожке между рядами, только если жизнь потеряна */
   if (S.lives < FULL && roll >= .13 && S.dist >= S.lifeAt && Math.random() < .5) {
     put('life', LANES[S.safe], z - 8.5);
-    S.lifeAt = S.dist + 200;
+    S.lifeAt = S.dist + 120;
   }
   let taken = -9;
   for (let i = 0; i < 7; i++) {
-    if (i === S.safe || Math.random() > .26 + hard * .34) continue;
+    if (i === S.safe || Math.random() > .24 + hard * .16) continue;
     const r = Math.random(), free = taken < i - 1;
     taken = i;
     if (r < .2 && free && Math.abs(i - S.safe) > 1 && i > 0 && i < 6) { put('log', LANES[i], z); i++; }
@@ -1173,7 +1173,7 @@ const quiet = s => S.mode === 'play' && chapter().some(([i, at]) => storySide(i)
 const BOSS_Z = -18;
 function throwHeart(type, tx) {
   const b = S.boss, o = put(type, boss.position.x, BOSS_Z + 2.5, 4);
-  const vz = 15 + Math.min(8, S.wins * 2);
+  const vz = 13 + Math.min(3, S.wins);
   Object.assign(o.userData, {vz, vx: (clamp(tx, -EDGE, EDGE) - o.position.x) / ((-BOSS_Z - 2.5) / vz), back: false});
   if (type === 'heart') o.children.forEach((c, i) => c.visible = i === b.form);
   b.nod = 1;
@@ -1192,9 +1192,9 @@ function bossStep(dt) {
   b.shot -= dt;
   if (b.shot > 0) return;
   b.n++;
-  b.shot = Math.max(.65, 1.15 - S.wins * .12);
-  if (b.n % 4 === 0) throwHeart('gold', S.x + rnd(-3, 3));
-  else if (b.n % 4 === 2) for (const off of [-4, 0, 4]) { if (Math.abs(S.x + off) <= EDGE) throwHeart('heart', S.x + off); }
+  b.shot = Math.max(1.05, 1.3 - S.wins * .08);
+  if (b.n % 3 === 0) throwHeart('gold', S.x + rnd(-2, 2));
+  else if (b.n % 6 === 2) for (const off of [-4, 0, 4]) { if (Math.abs(S.x + off) <= EDGE) throwHeart('heart', S.x + off); }
   else throwHeart('heart', S.x);
   beep(520, 340, .12, 'triangle', .07);
 }
@@ -1204,7 +1204,7 @@ function bossHit() {
   b.hp--; b.hit = 1.1; beep(500, 1400, .25, 'triangle');
   if (b.hp > 0) { pop('Попал!'); return; }
   b.phase = 'out'; b.t = 0;
-  S.wins++; S.bonus += 300; S.lives = Math.min(FULL, S.lives + 1);
+  S.wins++; S.bonus += 300; S.lives = FULL;
   S.bossAt = S.dist + 900; S.next = 0; S.story = 0;
   for (let i = live.length; i--;) if (live[i].userData.type === 'heart' || live[i].userData.type === 'gold') drop(i);
   for (let i = 0; i < 12; i++) put('fish', Math.sin(i * .6) * 4, -30 - i * 3, .9);
@@ -1363,7 +1363,7 @@ function step(dt) {
       if (S.y > .8) continue;
       u.done = true; S.y = Math.max(S.y, .1); S.vy = 14; pop('Полетели!'); beep(220, 900, .35, 'triangle'); puff(20, 3);
     } else if (S.y < top && !S.hurt) {
-      u.done = true; S.lives--; S.hurt = 1.6; S.shake = 1; buzz(70); puff(40, 4); beep(170, 50, .3, 'square', .1);
+      u.done = true; S.lives--; S.hurt = 2.2; S.shake = 1; buzz(70); puff(40, 4); beep(170, 50, .3, 'square', .1);
       if (u.type === 'heart') drop(i);
       if (S.lives <= 0) { over(); return; }
     }
