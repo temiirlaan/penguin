@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Пингвин с горки</title>
-<meta name="claude:search" content="Браузерная 3D-игра: розовый плюшевый пингвин с бантиком скользит на животе по снежному склону на закате. Есть два скина: розовая пингвиниха и классический пингвин в красном шарфе. Потерянную жизнь можно вернуть, подобрав сердечко на дороге. Игрок рулит влево и вправо, прыгает через камни и брёвна, объезжает ёлки и собирает рыбу. Дорога огорожена полосатым забором. Каждые несколько сотен метров появляется босс, летающая голова, и кидается сердечками. С каждой победой он меняет облик: простак, k-pop айдол, демон в чёрной шляпе. Между боями за забором видна история пары: предложение, глэмпинг, свадьба, Египет, Стамбул и новый дом. Есть три жизни, трамплины и рекорд. На телефоне есть кнопки и управление пальцем. Бесконечный раннер, endless runner, лоу-поли, Three.js.">
+<meta name="claude:search" content="Браузерная 3D-игра: розовый плюшевый пингвин с бантиком скользит на животе по снежному склону на закате. Есть три скина: розовая пингвиниха, классический пингвин в красном шарфе и золотой в короне, который покупается за собранную рыбу. Потерянную жизнь можно вернуть, подобрав сердечко на дороге. Игрок рулит влево и вправо, прыгает через камни и брёвна, объезжает ёлки и собирает рыбу. Дорога огорожена полосатым забором. Каждые несколько сотен метров появляется босс, летающая голова, и кидается сердечками. С каждой победой он меняет облик: простак, k-pop айдол, демон в чёрной шляпе. Между боями за забором видна история пары: предложение, глэмпинг, свадьба, Египет, Стамбул и новый дом. Есть три жизни, трамплины и рекорд. На телефоне можно выбрать управление: касанием или стрелками. Бесконечный раннер, endless runner, лоу-поли, Three.js.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2b1f4d;--snow:#fff6f0;--hot:#e8374a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
@@ -24,23 +24,37 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #menu[hidden]{display:none}
 h1{margin:0;font-weight:900;font-size:clamp(36px,8vw,60px);line-height:1.05}
 #msg{margin:10px 0 22px;max-width:34ch;font-size:18px}
-#keys{margin:auto 0 0;background:var(--snow);border-radius:14px;padding:10px 18px}
+#keys{margin:0;background:var(--snow);border-radius:14px;padding:10px 18px}
 #row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-#full{background:var(--snow);color:var(--ink);box-shadow:0 5px 0 #c9a9b8}
+#full{width:56px;padding:0;background:var(--snow);color:var(--ink);box-shadow:0 5px 0 #c9a9b8}
+#full svg{width:28px;height:28px;display:block;margin:auto}
 #full[hidden]{display:none}
 #skins{display:flex;gap:12px}
 #skins button{width:56px;padding:0;background:var(--snow);box-shadow:0 5px 0 #c9a9b8}
 #skins button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:-1px}
 #skins button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #skins svg{width:44px;height:44px;display:block;margin:auto}
-body:not([data-mode=play]) #pause,body:not([data-mode=play]) #pad,body:not(.touch) #pad{display:none}
+#skins .lock{display:none}
+#skins .locked .lock{display:block}
+#skins .locked .bird{opacity:.55}
+#extras{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center;margin:auto 0 10px;padding-top:16px}
+#purse,#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--snow);border-radius:14px;padding:4px 6px 4px 14px;min-height:52px}
+#purse{padding-right:14px}
+#extras button{height:44px;font-size:16px;padding:0 14px;border-radius:10px;box-shadow:none}
+#extras button:active{transform:none}
+#buy[hidden]{display:none}
+#ctl{gap:4px;padding-left:12px;font-size:15px}
+#ctl button{background:transparent;color:var(--ink);padding:0 11px}
+#ctl button[aria-pressed=true]{background:var(--ink);color:#fff}
+body:not(.touch) #ctl{display:none}
+body:not([data-mode=play]) #pause,body:not([data-mode=play]) #pad,body:not(.touch) #pad,body:not([data-ctl=pad]) #pad{display:none}
 #pad{position:fixed;inset:auto calc(16px + var(--r)) calc(22px + var(--b)) calc(16px + var(--l));display:flex;gap:12px;align-items:flex-end;pointer-events:none}
 #pad button{pointer-events:auto;touch-action:none;width:72px;height:72px;padding:0;border-radius:50%;background:rgba(255,246,240,.78);color:var(--ink);box-shadow:0 4px 0 rgba(43,31,77,.35)}
 #pad button.on{transform:translateY(3px);background:#fff;box-shadow:none}
 #pad #up{margin-left:auto;width:88px;height:88px;background:var(--hot);color:#fff;box-shadow:0 5px 0 #a81d35}
 #pad svg{width:34px;height:34px;display:block;margin:auto;pointer-events:none}
 @media(max-width:400px){#hud{gap:14px}#hud div{font-size:23px}#pad button{width:66px;height:66px}}
-@media(max-height:480px){#menu{padding-top:calc(16px + var(--t));padding-bottom:calc(12px + var(--b))}h1{font-size:34px}#msg{margin:6px 0 12px;font-size:16px;max-width:none}#keys{font-size:14px;padding:6px 14px}body:not([data-mode=play]) #hud{display:none}#boss{top:calc(14px + var(--t))!important}#pop{top:calc(44px + var(--t))!important}}
+@media(max-height:480px){#menu{padding-top:calc(16px + var(--t));padding-bottom:calc(12px + var(--b))}h1{font-size:34px}#msg{margin:6px 0 12px;font-size:16px;max-width:none}#keys{font-size:14px;padding:6px 14px}#extras{margin-bottom:8px;padding-top:8px}#purse,#ctl{min-height:46px;padding-top:1px;padding-bottom:1px}body:not([data-mode=play]) #hud{display:none}#boss{top:calc(14px + var(--t))!important}#pop{top:calc(44px + var(--t))!important}}
 #pop{position:fixed;left:8px;right:8px;top:calc(110px + var(--t));text-align:center;font-weight:900;font-size:24px;line-height:1.2;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s}
 #boss{position:fixed;left:0;right:0;top:calc(78px + var(--t));text-align:center;font-weight:900;font-size:20px;pointer-events:none}
 #boss[hidden]{display:none}
@@ -60,11 +74,16 @@ body:not([data-mode=play]) #pause,body:not([data-mode=play]) #pad,body:not(.touc
 <main id="menu">
   <h1 id="title">Пингвин с горки</h1>
   <p id="msg">Загружаю склон…</p>
-  <div id="row"><button id="go" disabled>Поехали</button><button id="full" hidden>На весь экран</button>
+  <div id="row"><button id="go" disabled>Поехали</button><button id="full" aria-label="На весь экран" title="На весь экран" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <div id="skins" role="group" aria-label="Скин пингвина">
       <button data-skin="pink" aria-label="Розовая пингвиниха" title="Розовая пингвиниха"><svg viewBox="0 0 44 44"><circle cx="22" cy="23" r="18" fill="#e57fb4"/><g fill="#fff"><circle cx="15" cy="21" r="8"/><circle cx="29" cy="21" r="8"/><ellipse cx="22" cy="30" rx="15" ry="8.5"/></g><path d="M11 22q3.500-5 7 0M26 22q3.500-5 7 0" fill="none" stroke="#15122b" stroke-width="2" stroke-linecap="round"/><ellipse cx="22" cy="26.500" rx="5.500" ry="2.800" fill="#f8cb2c"/><path d="M31 8l-7-5v10zM31 8l7-5v10z" fill="#e8374a"/></svg></button>
       <button data-skin="classic" aria-label="Классический пингвин" title="Классический пингвин"><svg viewBox="0 0 44 44"><circle cx="22" cy="21" r="18" fill="#2a2752"/><ellipse cx="22" cy="25" rx="13" ry="11" fill="#fff"/><circle cx="16" cy="21" r="2.300" fill="#15122b"/><circle cx="28" cy="21" r="2.300" fill="#15122b"/><path d="M17 25h10l-5 6z" fill="#ff8a1f"/><path d="M6 33q16 9 32 0v6q-16 7-32 0z" fill="#e8374a"/></svg></button>
+      <button data-skin="gold" aria-label="Золотой пингвин" title="Золотой пингвин"><svg viewBox="0 0 44 44"><g class="bird"><circle cx="22" cy="25" r="17" fill="#f2b21c"/><ellipse cx="22" cy="29" rx="12" ry="10" fill="#fff6d8"/><path d="M8 21h28v3q-3 5-8 4-4-1-6-5-2 4-6 5-5 1-8-4z" fill="#15122b"/><path d="M17 29h10l-5 6z" fill="#ff8a1f"/><path d="M12 10V1l5 4 5-5 5 5 5-4v9z" fill="#c98500"/></g><g class="lock"><circle cx="34" cy="34" r="10" fill="#2b1f4d"/><path d="M31 33v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="29" y="33" width="10" height="7" rx="1.500" fill="#fff"/></g></svg></button>
     </div></div>
+  <div id="extras">
+    <div id="purse"><span id="money" aria-live="polite"></span><button id="buy" hidden></button></div>
+    <div id="ctl" role="group" aria-label="Управление"><span>Управление</span><button data-ctl="touch">Касанием</button><button data-ctl="pad">Стрелками</button></div>
+  </div>
   <p id="keys">Рулить: ← → или A D. Прыжок: пробел. Пауза: Esc.</p>
 </main>
 <div id="pad">
@@ -134,7 +153,8 @@ const M = {
   idol: mat('#f2c6a4'), idol2: mat('#e2ae8b'), idolLips: mat('#e0607a'), blue: mat('#3f6fb5'),
   demon: mat('#c3b0cf'), demon2: mat('#a08bb4'), demonLips: mat('#7a2f55'), raven: mat('#17121f'),
   eye: mat('#ffc400', {emissive: '#e08a00'}), mark: mat('#7b22d6', {emissive: '#5a14b0'}), gat: mat('#0e0c14'),
-  plush: mat('#e57fb4'), sunny: mat('#f8cb2c'),
+  plush: mat('#e57fb4'), sunny: mat('#f8cb2c'), cream: mat('#fff3cf'), crown: mat('#c98500', {emissive: '#5a3300'}),
+  shiny: new THREE.MeshPhongMaterial({color: lin('#f5b21a'), emissive: lin('#5a3500'), specular: lin('#fff0b0'), shininess: 55}),
   bead: mat('#d9a93a', {emissive: '#4a3000'}), lampWhite: mat('#ffffff', {emissive: '#9ab8ff'}),
   fire1: new THREE.MeshBasicMaterial({color: lin('#ff5a00')}), fire2: new THREE.MeshBasicMaterial({color: lin('#ffd23c')})
 };
@@ -239,8 +259,8 @@ scene.add(disc);
 /* ---------- Пингвин (едет на животе, головой вперёд) ---------- */
 const hero = new THREE.Group(), body = new THREE.Group();
 hero.add(body); scene.add(hero);
-const looks = {pink: new THREE.Group(), classic: new THREE.Group()}, wings = [], scarf = [];
-body.add(looks.pink, looks.classic);
+const looks = {pink: new THREE.Group(), classic: new THREE.Group(), gold: new THREE.Group()}, wings = [], scarf = [];
+body.add(looks.pink, looks.classic, looks.gold);
 function wing(g, s, x, m, under) {
   const p = new THREE.Group();
   p.position.set(s * x, .7, -.3); p.userData.s = s;
@@ -284,18 +304,74 @@ function wing(g, s, x, m, under) {
   }
   part(g, G.ball, M.red, [.2, 1.6, -.86], [.08, .09, .1]);
 }
+{
+  /* золотой: корона и чёрные очки */
+  const g = looks.gold, fine = new THREE.SphereGeometry(1, 40, 28);
+  part(g, fine, M.shiny, [0, .64, 0], [.7, .56, 1.05]);
+  part(g, fine, M.cream, [0, .49, -.05], [.61, .47, .99]);
+  part(g, fine, M.shiny, [0, 1.02, -.95], [.5, .48, .5]);
+  part(g, fine, M.cream, [0, .92, -1.13], [.39, .32, .36]);
+  part(g, G.beak, M.orange, [0, .93, -1.58], [.14, .4, .14], [-Math.PI / 2, 0, 0]);
+  part(g, G.box, M.black, [0, 1.17, -1.42], [.2, .05, .05]);
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.black, [s * .21, 1.13, -1.38], [.17, .12, .08], [0, -s * .35, 0]);
+    part(g, G.box, M.black, [s * .43, 1.17, -1.14], [.04, .05, .46], [0, s * .32, 0]);
+    part(g, G.ball, M.orange, [s * .3, .42, 1.08], [.2, .09, .34], [0, s * .3, 0]);
+    wing(g, s, .6, M.shiny);
+  }
+  part(g, new THREE.CylinderGeometry(.33, .29, .16, 20), M.crown, [0, 1.52, -.88], [1, 1, 1]);
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, x = Math.sin(a) * .28, z = -.88 + Math.cos(a) * .28;
+    part(g, G.beak, M.crown, [x, 1.68, z], [.1, .24, .1]);
+    part(g, G.ball, M.red, [x * 1.02, 1.82, z], [.05, .05, .05]);
+  }
+}
+/* копилка и магазин: золотой можно примерить, но ехать в нём только после покупки */
+const PRICE = 200, store = {
+  get(k) { try { return localStorage.getItem('penguin-' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('penguin-' + k, v); } catch {} }
+};
+let bank = Math.max(0, Math.floor(+store.get('bank')) || 0), rich = store.get('gold') === '1', worn = 'pink', look = 'pink';
+const mine = name => name !== 'gold' || rich;
+/* дописывает только новую рыбу, чтобы вторая открытая вкладка не затёрла копилку */
+let saved = bank;
+function save() {
+  if (bank === saved) return;
+  bank = Math.max(0, (Math.floor(+store.get('bank')) || 0) + bank - saved);
+  saved = bank; store.set('bank', bank);
+}
+const skins = [...document.querySelectorAll('#skins button')];
+function shop() {
+  const trying = !mine(look);
+  $('money').textContent = !trying ? `Рыба в копилке: ${bank}`
+    : bank >= PRICE ? 'Рыбы хватает!' : `Золотой стоит ${PRICE} рыб. Осталось собрать: ${PRICE - bank}`;
+  $('buy').hidden = !trying || bank < PRICE;
+  $('buy').textContent = `Купить за ${PRICE} рыб`;
+  for (const b of skins) {
+    b.setAttribute('aria-pressed', b.dataset.skin === look);
+    b.classList.toggle('locked', !mine(b.dataset.skin));
+    if (b.dataset.skin === 'gold') b.setAttribute('aria-label', rich ? 'Золотой пингвин' : `Золотой пингвин, закрыт, цена ${PRICE} рыб`);
+  }
+}
 function wear(name) {
-  if (!looks[name]) name = 'pink';
-  for (const k in looks) looks[k].visible = k === name;
-  for (const b of document.querySelectorAll('#skins button')) b.setAttribute('aria-pressed', b.dataset.skin === name);
+  look = looks[name] ? name : 'pink';
+  for (const k in looks) looks[k].visible = k === look;
+  if (mine(look)) { worn = look; store.set('skin', look); }
+  shop();
 }
 {
-  let mine; try { mine = localStorage.getItem('penguin-skin'); } catch {}
-  wear(mine);
+  const last = store.get('skin');
+  wear(last && mine(last) ? last : 'pink');
 }
-for (const b of document.querySelectorAll('#skins button')) b.onclick = () => {
+for (const b of skins) b.onclick = () => {
   wear(b.dataset.skin);
-  try { localStorage.setItem('penguin-skin', b.dataset.skin); } catch {}
+  (!mine(look) && bank >= PRICE ? $('buy') : $('go')).focus({preventScroll: true});
+};
+$('buy').onclick = () => {
+  if (rich || bank < PRICE) return;
+  bank -= PRICE; rich = true;
+  save(); store.set('gold', '1');
+  wear('gold'); beep(600, 1800, .4, 'triangle');
   $('go').focus({preventScroll: true});
 };
 
@@ -343,19 +419,56 @@ function onFace(x, y, lift = 0) {
   const v = y / 1.12, k = Math.max(0, -v), u = x / .95 / (.8 * (1 + .1 * Math.sin(k * Math.PI) - .16 * k * k));
   return Math.sqrt(Math.max(.02, 1 - u * u - v * v)) * .9 * (1 + .1 * k) + lift;
 }
+/* прядь вдоль кривой, к концу сужается */
+function strand(h, m, points, r) {
+  const c = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), N = 18, R = 8;
+  const g = new THREE.TubeGeometry(c, N, r, R), p = g.attributes.position;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, q = c.getPointAt(t), k = Math.min(1, .45 + t * 2.6) * Math.min(1, .06 + (1 - t) * 2.6);
+    for (let j = 0; j <= R; j++) {
+      const n = i * (R + 1) + j;
+      p.setXYZ(n, q.x + (p.getX(n) - q.x) * k, q.y + (p.getY(n) - q.y) * k, q.z + (p.getZ(n) - q.z) * k);
+    }
+  }
+  g.computeVertexNormals();
+  part(h, g, m, [0, 0, 0], [1, 1, 1]);
+}
+/* флоу: лоб открыт, волосы средней длины уложены назад волной, над ушами и у шеи концы отгибаются наружу */
+function flow(h, m, {hat = false, loose = true} = {}) {
+  const top = y => hat ? Math.min(y, .88) : y;
+  part(h, G.ball, m, [0, .3, -.2], [.88, hat ? .72 : .96, .95]);
+  part(h, G.ball, m, [0, -.2, -.5], [.74, .72, .5]);
+  for (let i = 0; i < 9; i++) {
+    const u = -.64 + i * .16, y = .8 - .6 * u * u, z = onFace(u, y, -.06);
+    strand(h, m, [
+      [u, top(y), z], [u * 1.1, top(y + .26), z - .1], [u * 1.25, top(1.3 - .9 * u * u), -.15],
+      [u * 1.32, top(1 - .65 * u * u), -.84], [u * 1.25, .2, -1.08], [u * 1.2, -.4, -.98], [u * 1.45, -.8, -.86]
+    ], .2);
+  }
+  /* волна от пробора: вверх, в стороны и назад над ушами */
+  for (const s of [-1, 1]) [
+    [.5, .46, 1.24, .6, .8, .3, .17], [.62, .36, 1.14, .74, .66, .16, .16], [.7, .24, 1.02, .8, .5, .02, .14]
+  ].forEach(([z0, x1, y1, x2, y2, y3, r]) => strand(h, m, [
+    [.1 + s * .03, top(1.02), z0], [.06 + s * x1 * .62, top(y1), z0 + .12], [.03 + s * x2 * .92, top(y2 + .1), .6],
+    [s * .9, y2 - .22, .34], [s * .97, y3, .02], [s * 1.08, y3 - .16, -.24]
+  ], r));
+  for (const s of [-1, 1]) {
+    [[.56, .5, .13], [.42, .5, .13], [.27, .46, .11]].forEach(([y, z, r], i) => strand(h, m, [
+      [s * .7, top(y), z], [s * .87, y + .05, z - .28], [s * .95, y - .16, -.2], [s * .9, y - .56 - i * .08, -.32], [s * (1.13 + i * .05), y - .86 - i * .1, -.24]
+    ], r + .03));
+    strand(h, m, [[s * .55, .1, -.75], [s * .68, -.35, -.72], [s * .62, -.72, -.58], [s * .9, -.98, -.46]], .17);
+    strand(h, m, [[s * .22, 0, -.95], [s * .28, -.5, -.88], [s * .3, -.86, -.72], [s * .46, -1.1, -.62]], .17);
+  }
+  /* пара прядей выбилась на лоб */
+  if (loose) {
+    strand(h, m, [[.14, top(.84), .56], [.24, top(.9), .74], [.42, .68, .8], [.55, .36, .77]], .055);
+    strand(h, m, [[.06, top(.84), .56], [-.04, top(.88), .74], [-.2, .7, .82], [-.32, .47, .84]], .045);
+  }
+}
 function handsome(h, c) {
   part(h, G.head, c.skin, [0, 0, 0], [.95, 1, 1]);
-  part(h, G.ball, c.hair, [0, .4, -.16], [.92, 1, .98]);
-  /* чёлка на пробор: два слоя прядей расходятся от точки над правой бровью */
-  for (const [x, y, len, w] of [
-    [-.7, .55, .5, .17], [-.52, .68, .5, .17], [-.34, .78, .48, .16], [-.17, .86, .42, .14], [-.02, .92, .34, .11],
-    [.2, .9, .36, .12], [.36, .8, .46, .15], [.53, .68, .5, .17], [.7, .54, .5, .17],
-    [-.42, .92, .42, .2], [-.12, 1.04, .36, .2], [.26, 1.02, .38, .2], [.5, .88, .42, .2]
-  ]) part(h, G.lock, c.hair, [x, y, onFace(x * .9, Math.min(y, .82), .07)], [w, len, .13], [-.42, 0, (x - .1) * 1.15]);
+  flow(h, c.hair, {hat: c.slit});
   for (const s of [-1, 1]) {
-    part(h, G.lock, c.hair, [s * .82, .24, .3], [.14, .58, .2], [0, 0, s * .06]);
-    part(h, G.lock, c.hair, [s * .84, .14, .06], [.12, .66, .24], [0, 0, -s * .04]);
-    part(h, G.lock, c.hair, [s * .7, -.05, -.3], [.16, .8, .3], [.1, 0, -s * .1]);
     part(h, G.ball, c.skin, [s * .81, -.06, .02], [.07, .19, .13], [0, 0, -s * .12]);
     part(h, G.ball, c.brow, [s * .3, .235, .85], [.185, .03, .05], [0, s * .3, s * c.tilt]);
     part(h, G.ball, M.white, [s * .3, .05, .81], [.155, .078, .06], [0, s * .3, s * .1]);
@@ -373,12 +486,9 @@ function handsome(h, c) {
 }
 handsome(forms[1], {skin: M.idol, hair: M.silver, brow: M.hair, iris: M.blue, lips: M.idolLips, tilt: -.02});
 {
-  /* серьги, гарнитура со сцены и звёздочка у глаза */
+  /* серьги и звёздочка у глаза */
   const h = forms[1];
   for (const s of [-1, 1]) part(h, new THREE.TorusGeometry(.09, .022, 8, 16), M.bead, [s * .86, -.33, .06], [1, 1, 1], [0, Math.PI / 2, 0]);
-  const mic = new THREE.CatmullRomCurve3([[.86, -.08, .12], [.84, -.3, .45], [.62, -.52, .82], [.34, -.6, .98]].map(p => new THREE.Vector3(...p)));
-  part(h, new THREE.TubeGeometry(mic, 20, .02, 6), M.black, [0, 0, 0], [1, 1, 1]);
-  part(h, G.ball, M.black, [.32, -.6, .99], [.075, .06, .06]);
   part(h, G.rock, M.bead, [-.5, -.12, onFace(-.5, -.12, .01)], [.035, .035, .02]);
   part(h, G.rock, M.bead, [-.42, -.17, onFace(-.42, -.17, .01)], [.022, .022, .015]);
 }
@@ -407,14 +517,8 @@ handsome(forms[2], {skin: M.demon, hair: M.raven, brow: M.raven, iris: M.eye, li
 {
   const h = forms[0];
   part(h, G.head, M.skin, [0, 0, 0], [1, 1, 1]);
-  /* тёмные волосы на пробор, пряди уходят к вискам */
-  part(h, G.ball, M.hair, [0, .3, -.2], [.92, .98, .95]);
+  flow(h, M.hair, {loose: false});
   for (const s of [-1, 1]) {
-    part(h, G.ball, M.hair, [s * .3 + .05, 1.04, .5], [.42, .2, .4], [.35, 0, -s * .32]);
-    part(h, G.ball, M.hair, [s * .62 + .03, .8, .62], [.4, .17, .27], [.2, 0, -s * .85]);
-    part(h, G.ball, M.hair, [s * .83, .46, .52], [.34, .12, .23], [0, 0, -s * 1.3]);
-    part(h, G.ball, M.hair, [s * .92, .24, .4], [.17, .07, .18], [0, 0, -s * .7]);
-    part(h, G.ball, M.hair, [s * .77, .1, .12], [.1, .36, .2]);
 
     part(h, G.ball, M.skin, [s * .83, -.05, -.05], [.1, .22, .15], [0, 0, -s * .12]);
     /* прямые густые брови, спокойный взгляд */
@@ -567,6 +671,12 @@ function human(g, opts) {
     part(h, G.dot, col('#f08a86'), [s * .145, -.065, .176], [.045, .028, .02]);
     part(h, G.dot, hair, [s * .11 + .02, .2, .13], [.15, .07, .11], [.3, 0, -s * .55]);
     if (o.girl) part(h, G.dot, hair, [s * .215, -.13, .02], [.065, .3, .11]);
+    else {
+      /* тоже флоу: зачёс назад и отогнутые концы у шеи */
+      part(h, G.dot, hair, [s * .1, .27, -.02], [.13, .08, .22], [-.25, 0, -s * .3]);
+      part(h, G.dot, hair, [s * .235, .02, -.05], [.05, .17, .14], [.5, 0, 0]);
+      part(h, G.dot, hair, [s * .24, -.17, -.1], [.045, .12, .08], [0, 0, s * .55]);
+    }
   }
   part(h, G.smile, col('#a02a3a'), [0, -.075, .216], [1, 1, 1], [-.3, 0, Math.PI]);
   if (o.girl) part(h, G.dot, hair, [0, -.2, -.17], [.23, .42, .12]);
@@ -974,6 +1084,7 @@ function hud() {
 }
 function menu(title, msg, button) {
   $('title').textContent = title; $('msg').textContent = msg; $('go').textContent = button;
+  save(); shop();
   $('go').disabled = false; $('menu').hidden = false; $('go').focus({preventScroll: true});
 }
 function start() {
@@ -981,6 +1092,7 @@ function start() {
   if (S.mode === 'over' && performance.now() - overAt < 600) return;
   try { ac = ac || new (self.AudioContext || self.webkitAudioContext)(); ac.resume().catch(() => {}); } catch {}
   $('menu').hidden = true; $('go').blur();
+  if (!mine(look)) wear(worn);
   if (S.mode !== 'pause') {
     for (let i = live.length; i--;) if (Math.abs(live[i].position.x) < 8 || live[i].userData.type.startsWith('story')) drop(i);
     Object.assign(S, {dist: 0, fish: 0, lives: FULL, x: 0, vx: 0, y: 0, vy: 0, safe: 3, next: 0, hurt: 0, bonus: 0, wins: 0, bossAt: 600, boss: null, story: 0, lifeAt: 0});
@@ -1092,7 +1204,9 @@ function step(dt) {
     if (Math.abs(o.position.z) > rz + .5 || Math.abs(o.position.x - S.x) > rx + .4) continue;
     if (u.type === 'fish') {
       if (Math.abs(S.y + .7 - o.position.y) > 1.35) continue;
-      S.fish++; beep(700 + S.fish % 6 * 90, 1300, .12); drop(i);
+      S.fish++; bank++;
+      if (bank === PRICE && !rich) pop('Хватает на золотой скин!', 2200);
+      beep(700 + S.fish % 6 * 90, 1300, .12); drop(i);
     } else if (u.type === 'life') {
       if (S.y > 1.9) continue;
       S.lives++; pop('+1 жизнь'); beep(520, 1050, .3, 'triangle'); drop(i);
@@ -1112,6 +1226,7 @@ function step(dt) {
   while (hits--) bossHit();
 }
 
+let aim = 1.3;
 function animate(dt) {
   const v = speed(), air = S.y > 0;
   body.rotation.z += (-S.vx * .045 - body.rotation.z) * Math.min(1, dt * 12);
@@ -1159,7 +1274,9 @@ function animate(dt) {
   cam.position.x += (tx - cam.position.x) * e;
   cam.position.y += (ty + S.y * .3 - cam.position.y) * e;
   cam.position.z += (tz - cam.position.z) * e;
-  cam.lookAt(cam.position.x * (tall ? 1 : .9) + rnd(-k, k), 1.3 + rnd(-k, k), -8);
+  /* на телефоне часть меню внизу, поэтому пингвин в нём показан выше */
+  aim += ((idle && (tall || innerHeight < 480) ? -.9 : 1.3) - aim) * e;
+  cam.lookAt(cam.position.x * (tall ? 1 : .9) + rnd(-k, k), aim + rnd(-k, k), -8);
 }
 
 /* ---------- Управление ---------- */
@@ -1174,10 +1291,14 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (map[e.code]) keys[map[e.code]] = false; });
 $('c').addEventListener('pointerdown', e => {
   if (e.button) return;
-  if (S.mode === 'play' && !drag && !keys.l && !keys.r) drag = {id: e.pointerId, sx: e.clientX, from: S.x, x: S.x, y: e.clientY, t: e.timeStamp};
+  const finger = e.pointerType !== 'mouse';
+  if (S.mode !== 'play' || (finger && ctl === 'pad')) return;
+  if (drag) { if (finger) jump(); return; } /* второй палец: прыжок */
+  if (!keys.l && !keys.r) drag = {id: e.pointerId, sx: e.clientX, from: S.x, x: S.x, y: e.clientY, t: e.timeStamp, tap: finger, x0: e.clientX, y0: e.clientY, t0: e.timeStamp};
 });
 addEventListener('pointermove', e => {
   if (!drag || drag.id !== e.pointerId) return;
+  if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 12) drag.tap = false;
   const k = 20 / Math.min(innerWidth, 520), x = drag.from + (e.clientX - drag.sx) * k;
   drag.x = clamp(x, -EDGE, EDGE);
   /* палец ушёл за край дороги: обратный ход должен сработать сразу */
@@ -1185,11 +1306,24 @@ addEventListener('pointermove', e => {
   if (e.timeStamp - drag.t > 160) { drag.y = e.clientY; drag.t = e.timeStamp; }
   if (drag.y - e.clientY > 36) { jump(); drag.y = e.clientY; }
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag && drag.id === e.pointerId) drag = null; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  if (n === 'pointerup' && drag.tap && e.timeStamp - drag.t0 < 250) jump(); /* короткое касание: прыжок */
+  drag = null;
+});
 /* кнопки для телефона: можно рулить одним пальцем и прыгать другим */
+let ctl = store.get('ctl') === 'touch' ? 'touch' : 'pad';
+function control(kind) {
+  ctl = kind; document.body.dataset.ctl = kind;
+  for (const b of document.querySelectorAll('#ctl button')) b.setAttribute('aria-pressed', b.dataset.ctl === kind);
+  if (document.body.classList.contains('touch')) $('keys').textContent = kind === 'pad'
+    ? 'Рулить: стрелки внизу экрана. Прыжок: красная кнопка.'
+    : 'Веди пальцем влево и вправо. Прыжок: коснись экрана.';
+}
+for (const b of document.querySelectorAll('#ctl button')) b.onclick = () => { control(b.dataset.ctl); store.set('ctl', ctl); };
 const touch = () => {
   document.body.classList.add('touch');
-  $('keys').textContent = 'Веди пальцем по снегу или жми стрелки. Прыжок: красная кнопка или смахни вверх.';
+  control(ctl);
   $('full').hidden = !document.fullscreenEnabled;
 };
 if (matchMedia('(pointer: coarse)').matches) touch();
@@ -1210,11 +1344,12 @@ $('full').onclick = async () => {
   try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); }
   catch { $('full').hidden = true; }
 };
-document.addEventListener('fullscreenchange', () => $('full').textContent = document.fullscreenElement ? 'Свернуть' : 'На весь экран');
+document.addEventListener('fullscreenchange', () => $('full').title = $('full').ariaLabel = document.fullscreenElement ? 'Свернуть' : 'На весь экран');
 $('go').onclick = start;
 $('pause').onclick = () => { $('pause').blur(); S.mode === 'pause' ? start() : pause(); };
 addEventListener('blur', () => { keys.l = keys.r = false; drag = null; pause(); });
 document.addEventListener('visibilitychange', () => document.hidden && pause());
+addEventListener('pagehide', save);
 
 function size() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -1266,7 +1401,7 @@ renderer.setAnimationLoop(now => {
   hud();
   renderer.render(scene, cam);
 });
-self.penguin = {S, live, keys, jump, step, boss, bossHead, cam, scene, renderer}; /* удобно крутить из консоли */
+self.penguin = {wear, forms, S, live, keys, jump, step, boss, bossHead, cam, scene, renderer}; /* удобно крутить из консоли */
 }
 }
 </script>
