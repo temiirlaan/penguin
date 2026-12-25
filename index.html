@@ -13,13 +13,16 @@ html,body{height:100%}
 body{margin:0;display:flex;flex-direction:column;background:#2b1f4d;color:#fff;font:500 16px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 header{padding:calc(14px + var(--t)) calc(18px + var(--r)) 14px calc(18px + var(--l))}
 h1{margin:0;font-weight:900;font-size:32px;line-height:1.05}
-main{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-a{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:120px;padding:20px 20px calc(20px + var(--b));min-height:300px;color:inherit;text-decoration:none;background-size:cover;overflow:hidden}
+main{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l))}
+a{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:120px;padding:22px;min-height:300px;color:inherit;text-decoration:none;background-size:cover;overflow:hidden;border-radius:24px;box-shadow:0 6px 0 #170f30;transition:transform .2s}
+a::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.28);pointer-events:none}
+@media(hover:hover){a:hover{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){a{transition:none}}
 #penguin{background-image:url(penguin.jpg);background-position:52% 100%;color:#2b1f4d}
 #zombies{background-image:url(zombies.jpg);background-position:52% 30%}
 h2{margin:0;font-size:clamp(30px,4.2vw,46px);line-height:1.05}
-#penguin h2{font-weight:900}
-#zombies h2{font-family:"Russo One",Rubik,sans-serif;font-weight:400;color:#ffd04a;-webkit-text-stroke:8px #4a2608;paint-order:stroke fill}
+#penguin h2{font-weight:900;color:#fff;-webkit-text-stroke:.19em #2b1f4d;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(43,31,77,.4))}
+#zombies h2{font-family:"Russo One",Rubik,sans-serif;font-weight:400;color:#ffd04a;-webkit-text-stroke:.2em #3a1a08;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(30,12,4,.5))}
 .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .foot b{height:52px;display:flex;align-items:center;padding:0 24px;border-radius:14px;font-size:19px}
 #penguin b{background:#e8374a;color:#fff;box-shadow:0 5px 0 #a81d35}
@@ -29,8 +32,8 @@ h2{margin:0;font-size:clamp(30px,4.2vw,46px);line-height:1.05}
 #zombies span{background:#26252c}
 a:active b{transform:translateY(3px)}
 a:focus-visible{outline:5px solid #fff;outline-offset:-8px}
-@media(max-width:640px) and (orientation:portrait){main{grid-template-columns:none;grid-template-rows:1fr 1fr}a{gap:90px;min-height:270px;padding:16px 18px}a:last-child{padding-bottom:calc(20px + var(--b))}}
-@media(max-height:480px){header{padding-bottom:10px}h1{font-size:24px}a{gap:20px;min-height:200px;padding-top:14px}}
+@media(max-width:640px) and (orientation:portrait){main{grid-template-columns:none;grid-template-rows:1fr 1fr}a{gap:90px;min-height:270px;padding:18px}}
+@media(max-height:480px){header{padding-bottom:10px}h1{font-size:24px}a{gap:20px;min-height:200px;padding:16px}}
 </style>
 </head>
 <body>
