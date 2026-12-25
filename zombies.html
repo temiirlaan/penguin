@@ -422,6 +422,10 @@ const POOL = {
   strip: pool(8, () => flat(new THREE.PlaneGeometry(1, 66), '#ff2a2a')),
   dart: pool(10, () => solid([[G.cone, '#f6f2d8', [0, 1, 0], [.2, 1.7, .2], [1.57, 0, 0]], [G.cyl, '#5aa04c', [0, 1, -.8], [.24, .3, .24], [1.57, 0, 0]]])),
   car: pool(3, () => { const m = solid(carParts('#e23636', '#b51f2a', '#ff7a6a')); m.rotation.y = Math.PI; const g = new THREE.Group(); g.add(m); g.scale.setScalar(1.15); return g; }),
+  bomb: pool(14, () => { const m = solid([[G.ball, '#2f3a2c', [0, 0, 0], [.42, .75, .42]], [G.box, '#e23636', [0, .75, 0], [.7, .4, .08]], [G.box, '#e23636', [0, .75, 0], [.08, .4, .7]]]); return m; }),
+  fire: pool(14, () => new THREE.Mesh(G.ball, glow('#ff8a1f', {transparent: true, depthWrite: false}))),
+  plane: pool(1, () => solid([[G.cyl, '#7f9160', [0, 0, 0], [.62, 5.4, .62], [1.57, 0, 0]], [G.ball, '#6b7c4e', [0, 0, -2.7], [.62, .62, 1]], [G.box, '#8fa36c', [0, .1, -.5], [8.6, .16, 1.5]], [G.box, '#8fa36c', [0, .2, 2.4], [3, .12, .8]], [G.box, '#e23636', [0, .8, 2.5], [.14, 1.3, .9]], [G.ball, '#8fd8ee', [0, .5, -1.4], [.4, .35, .8]],
+    ...[-1, 1].flatMap(s => [[G.cyl, '#4b4a52', [s * 2.2, .05, -1.4], [.32, 1.2, .32], [1.57, 0, 0]], [G.box, '#ffe27a', [s * 3.3, .2, -.5], [.8, .05, .8]]])])),
   hook: pool(2, () => solid([[G.cyl, '#8c97a4', [0, 1.2, -15], [.07, 30, .07], [1.57, 0, 0]], [G.ring, '#d5dde6', [0, 1.2, .5], [.7, .7, 2.2], [1.57, 0, 0]], [G.cone, '#d5dde6', [.7, 1.2, .1], [.2, .8, .2], [-1.57, 0, 0]]]))
 };
 const ward = new THREE.Mesh(G.ball, new THREE.MeshBasicMaterial({color: lin('#59ffb0'), transparent: true, opacity: .28, depthWrite: false})); ward.visible = false; scene.add(ward);
@@ -492,8 +496,8 @@ const SPAWN = -72;
 const KIND = [{hp: 1, v: 1.6, s: 1, bite: 1, tok: 1}, {hp: .6, v: 4.2, s: .92, bite: 1, tok: 1}, {hp: 6, v: 1, s: 1.55, bite: 4, tok: 3}, {hp: 3, v: 1.5, s: 1.1, bite: 2, tok: 2}, {hp: 1.6, v: 3.6, s: 1.12, bite: 5, tok: 2},
   {hp: 1, v: 2, s: 1.3, bite: 2, tok: 3}, {hp: 2.6, v: 1.2, s: 1.42, bite: 3, tok: 2}, {hp: 1.4, v: .7, s: 1.12, bite: 1, tok: 2}, {hp: 1, v: 2.4, s: 1, bite: 1, tok: 1}];
 const TINT = [[1, 1, 1], [1.35, .8, .7], [.85, 1, .72], [.62, .74, 1.15], [2.3, .42, .35], [2, 2.1, 2], [1.5, 1.25, .5], [.55, 1.7, .4], [1.5, .6, 1.6]];
-const T = {hp: 1.9, grow: 1.27, late: 1.1, crowd: [0, 1, 1.1, 1.3, 1.15, 1.35, 1.2, 1.6, 1.5, 1.45, 1.1, 1.4, 1.2, 1.2, 1.2, 1.15, 1.2, 1.2, 1.1, 1.1, .85], open: 3, wave: 3, ramp: 5, top: 4, need: 5, needGrow: 1.34, every: 5.6, crate: 1.27,
-  boss: [0, 1000, 4000, 12500, 9000, 21000, 8000, 58000, 68000, 16000, 34000, 120000, 95000, 125000, 110000, 88000, 110000, 195000, 70000, 42000, 80000]};
+const T = {hp: 1.9, grow: 1.27, late: 1.1, crowd: [0, 1, 1.1, 1.3, 1.15, 1.35, 1.2, 1.6, 1.5, 1.45, 1.1, 1.4, 1.2, 1.2, 1.2, 1.15, 1.2, 1.2, 1.1, 1.1, .75], open: 3, wave: 3, ramp: 5, top: 4, need: 5, needGrow: 1.34, every: 5.6, crate: 1.27,
+  boss: [0, 1000, 4000, 12500, 9000, 21000, 8000, 58000, 68000, 16000, 34000, 120000, 95000, 125000, 110000, 88000, 110000, 195000, 70000, 42000, 74000]};
 /* после десятого уровня числа растут медленнее: дальше трудно из-за приёмов, а не из-за брони */
 const steep = (g, L) => g ** (Math.min(L, 10) - 1) * T.late ** Math.max(0, L - 10);
 const zombieHp = L => T.hp * steep(T.grow, L);
@@ -543,7 +547,12 @@ const BONUS = {
   men: ['+3', () => { S.squad += 3; pop('+3 в отряд'); }],
   ward: ['Щит', () => { S.ward = 3; pop('Щит на три удара!'); }],
   cold: ['Лёд', () => { S.cold = 4.5; pop('Зомби замёрзли!'); beep(900, 300, .5, 'triangle', .1); }],
-  air: ['Бомбы', () => { pop('Авиаудар!'); S.shake = 1; beep(120, 30, .8, 'sawtooth', .14); for (let i = 0; i < 9; i++) burst(rnd(-W.half, W.half), .5, rnd(-34, -6), '#ff9a2e', 9, 6); for (const z of zs.slice()) if (z.z > -45) hurtZ(z, zombieHp(S.level) * (1 + S.at / 60 * T.ramp) * 5); for (const b of S.bosses.slice()) if (b.z > -45) hurtBoss(b, b.max * .05); }]
+  /* самолёт пролетает над дорогой, бомбы ложатся рядами, три летят прямо в босса */
+  air: ['Бомбы', () => {
+    pop('Бомбы! Ложись!', 1300); beep(90, 260, 1.3, 'sawtooth', .1); S.air = {t: 0, kills: 0};
+    for (let i = 0; i < 11; i++) for (const s of [-1, 1]) hz.push({k: 'bomb', x: s * W.half * .5 + rnd(-.6, .6), z: -6 - i * 4, t: -.25 - i * .09});
+    for (const b of S.bosses) if (!b.fake && !b.dead) for (const q of [0, 1, 2]) hz.push({k: 'bomb', boss: b, x: b.x + (q - 1) * 1.3, z: b.z, t: -.7 - q * .16});
+  }]
 };
 const luck = L => L < 3 ? 'men' : ['men', 'ward', 'cold', 'air'][Math.floor(rnd(0, 4))];
 const bonusCrate = (L, lane) => addItem('crate', lane, {gun: 0, gift: ['ward', 'cold', 'air'][Math.floor(rnd(0, 3))], hp: Math.round(30 * steep(T.crate, L) * (1 + S.at / 30))});
@@ -581,7 +590,7 @@ function summon(L) {
 }
 function clear() {
   zs.length = bs.length = bits.length = lobs.length = hz.length = 0;
-  Object.assign(S, {ice: 0, flip: 0, cold: 0, ward: 0, push: null, grab: null});
+  Object.assign(S, {ice: 0, flip: 0, cold: 0, ward: 0, push: null, grab: null, air: null});
   while (items.length) removeItem(0);
   S.bosses = []; for (const k in giants) giants[k].g.visible = false;
 }
@@ -688,7 +697,7 @@ const anchor = () => { if (drag) { drag.from = drag.x = S.x; drag.sx = drag.cx ?
 const MOD = {
   cars: {name: 'лихачи', shout: 'Осторожно, лихачи!', gap: 6.5, go() { roll(W.at[laneOf(S.x)], -62, 32, 1.15, 'car', 1.1, {part: .18}); beep(420, 380, .5, 'square', .05); }},
   snow: {name: 'лавины', shout: 'Лавина! Уходи с красных полос', gap: 7, go() { roll(S.x, -58, 20, 1.3, 'snow', 1, {part: .15}); roll(W.at[Math.floor(rnd(0, W.n))], -66, 20, 1.3, 'snow', 1.2, {part: .15}); }},
-  rocks: {name: 'камнепад', shout: 'Камнепад! Беги из кругов', gap: 5.5, go(L) { skyRock(S.x); for (let i = 0; i < L / 6; i++) skyRock(rnd(-edge(), edge())); }},
+  rocks: {name: 'камнепад', shout: 'Камнепад! Беги из кругов', gap: 5.5, go(L) { skyRock(S.x); for (let i = 0; i < Math.min(2, L / 6); i++) skyRock(rnd(-edge(), edge())); }},
   fog: {name: 'густой туман', shout: 'Туман: дальше носа не видно', gap: 9, go(L) { for (let i = 0; i < 2 + L / 5; i++) addZ(W.at[Math.floor(rnd(0, W.n))] + rnd(-1, 1), -34 - i, 8, L); }},
   ice: {name: 'гололёд', shout: 'Гололёд! Отряд заносит', gap: 9, go() { S.ice = 4; }},
   wind: {name: 'сильный ветер', shout: 'Ветер сносит отряд!', gap: 8, go() { S.push = {v: Math.random() < .5 ? -3 : 3, t: 3}; }},
@@ -742,10 +751,19 @@ function hazards(dt, d) {
   if (S.flip > 0 && (S.flip -= dt) <= 0) { S.flip = 0; anchor(); }
   if (S.push) { S.x += S.push.v * dt; if (drag) { drag.x = clamp(drag.x + S.push.v * dt, -edge(), edge()); drag.from += S.push.v * dt; } if ((S.push.t -= dt) < 0) S.push = null; }
   if (S.grab && (S.grab.t -= dt) < 0) { S.grab = null; anchor(); }
+  if (S.air && (S.air.t += dt) > 2.1) { pop(S.air.kills ? 'Бомбы: минус ' + S.air.kills + ' зомби!' : 'Бомбы сброшены', 1500); S.air = null; }
   for (let i = hz.length; i--;) {
     const o = hz[i]; o.t += dt;
     let gone = false;
-    if (o.k === 'zone' || o.k === 'safe') {
+    if (o.k === 'bomb') {
+      if (o.t > .45 && !o.on) {
+        o.on = 1; S.shake = 1; burst(o.x, .6, o.z, '#ff9a2e', 9, 7); if (S.t - (S.bang || 0) > .07) { S.bang = S.t; beep(150, 32, .4, 'square', .1); }
+        const d = zombieHp(S.level) * (1 + S.at / 60 * T.ramp) * 5;
+        for (const z of zs.slice()) if (!z.dead && Math.hypot(z.x - o.x, z.z - o.z) < 4.8) { hurtZ(z, d); if (z.dead && S.air) S.air.kills++; }
+        if (o.boss) { o.x = o.boss.x; o.z = o.boss.z + 1; hurtBoss(o.boss, o.boss.max * .025); if (S.over) return; }
+      }
+      gone = o.t > .85;
+    } else if (o.k === 'zone' || o.k === 'safe') {
       if (o.k === 'zone' && (o.tick -= dt) < 0) { o.tick = .45; bite(count((x, z) => Math.hypot(x - o.x, z) < o.r), .08, 1); }
       gone = o.t > o.live;
     } else if (o.k === 'strip') {
@@ -1002,7 +1020,12 @@ function draw(dt) {
   }
   for (const o of hz) {
     if (o.k === 'zone') disc(o.x, 0, o.r * (1 + Math.sin(S.t * 8) * .04), o.color, .75 * Math.min(1, (o.live - o.t) * 3));
-    else if (o.k === 'safe') disc(o.x, 0, o.r, '#35e06a', .55);
+    else if (o.k === 'bomb') {
+      const q = o.t / .45;
+      if (o.t < 0) continue;
+      if (q < 1) { const m = POOL.bomb.next(); m.position.set(o.x, 9 * (1 - q * q) + .4, o.z); disc(o.x, o.z, 1.1, '#1b1a1f', .45 * q); }
+      else { const g = (o.t - .45) / .4; disc(o.x, o.z, 1.5 + g * 2.6, '#ff7a1f', .8 * (1 - g)); const m = POOL.fire.next(); m.position.set(o.x, .8 + g * 1.4, o.z); m.scale.setScalar(.9 + g * 1.8); m.material.opacity = .95 * (1 - g); m.material.color.copy(lin(g < .3 ? '#fff0a0' : '#ff8a1f')); }
+    } else if (o.k === 'safe') disc(o.x, 0, o.r, '#35e06a', .55);
     else if (o.k === 'grave') disc(o.x, o.z, .9, '#2a1c14', .5 + .4 * o.t / o.warn);
     else if (o.k === 'strip') { if (o.t > 0) band(o.x, o.w, o.color, o.t > o.warn ? .85 : .2 + .16 * Math.sin(S.t * 18)); }
     else {
@@ -1012,6 +1035,7 @@ function draw(dt) {
     }
   }
   for (const b of S.bosses) if (b.leap && b.leap < 1.6) disc(b.x, -.6, 2.5, '#ff2a2a', .3 + .35 * b.leap / 1.6);
+  if (S.air && S.air.t < 1.9) { const m = POOL.plane.next(); m.position.set(0, 8.5, 16 - S.air.t * 46); m.rotation.z = Math.sin(S.t * 5) * .07; }
   for (const k in POOL) POOL[k].end();
   ward.visible = S.ward > 0; if (ward.visible) { const r = radius() + 1; ward.position.set(S.x, 1, 0); ward.scale.set(r, 2, r); }
   const fx = S.mode !== 'play' ? '' : S.flip ? '#a24dff' : S.ice ? '#7fd8ff' : S.push ? '#2f8fe8' : '';
@@ -1085,7 +1109,7 @@ renderer.setAnimationLoop(now => {
   if (S.mode !== 'pause') { const k = Math.ceil(dt * 60); for (let i = 0; i < k; i++) step(dt / k); }
   draw(dt);
 });
-self.zombies = {T, W, LV, BOSS, TRICK, MOD, KIND, hz, zombieHp, lobs, S, zs, bs, items, step, draw, keys, load, commit, start, price, UP, GUN, renderer, scene, cam, pick: n => { pickAt = n; shop(); stage(); }};
+self.zombies = {T, W, LV, BOSS, TRICK, MOD, BONUS, KIND, hz, zombieHp, lobs, S, zs, bs, items, step, draw, keys, load, commit, start, price, UP, GUN, renderer, scene, cam, pick: n => { pickAt = n; shop(); stage(); }};
 }
 }
 </script>
