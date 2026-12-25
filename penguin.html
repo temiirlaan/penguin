@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Пингвин с горки</title>
+<meta name="claude:search" content="Браузерная 3D-игра: розовый плюшевый пингвин с бантиком скользит на животе по снежному склону на закате. Есть семь скинов: розовая пингвиниха, классический пингвин в красном шарфе, Гермиона, а за собранную рыбу можно купить Снейпа, Беллатрису, Волан-де-Морта и золотого в короне. Потерянную жизнь можно вернуть, подобрав сердечко на дороге. Игрок рулит влево и вправо, прыгает через камни и брёвна, объезжает ёлки и собирает рыбу. Дорога огорожена полосатым забором. Каждые несколько сотен метров появляется босс, летающая голова, и кидается сердечками. С каждой победой он меняет облик: простак, k-pop айдол, демон в чёрной шляпе. Между боями за забором видна история пары: предложение, глэмпинг, свадьба, Египет, Стамбул и новый дом. Есть три жизни, трамплины и рекорд. На телефоне можно выбрать управление: касанием или стрелками. Бесконечный раннер, endless runner, лоу-поли, Three.js.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b1f4d;--snow:#fff6f0;--hot:#e8374a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#f7a98b;color:var(--ink);font:500 16px/1.5 Rubik,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:calc(14px + var(--t)) calc(16px + var(--r)) auto calc(16px + var(--l));display:flex;gap:20px;align-items:flex-start;pointer-events:none}
+#hud div{font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+#hud small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+#lives{color:var(--hot);letter-spacing:2px}
+#pause{margin-left:auto;pointer-events:auto;width:48px;height:48px;padding:0;font-size:16px}
+button{border:0;border-radius:14px;background:var(--hot);color:#fff;font:700 19px/1 Rubik,system-ui,sans-serif;padding:0 30px;height:56px;cursor:pointer;box-shadow:0 5px 0 #a81d35}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #a81d35}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(clamp(70px,13vh,130px) + var(--t)) calc(20px + var(--r)) calc(24px + var(--b)) calc(20px + var(--l));text-align:center;overflow-y:auto}
+#menu[hidden]{display:none}
+h1{margin:0;font-weight:900;font-size:clamp(36px,8vw,60px);line-height:1.05}
+#msg{margin:10px 0 22px;max-width:34ch;font-size:18px}
+#keys{margin:0;background:var(--snow);border-radius:14px;padding:10px 18px}
+#row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#full{width:56px;padding:0;background:var(--snow);color:var(--ink);box-shadow:0 5px 0 #c9a9b8}
+#full svg{width:28px;height:28px;display:block;margin:auto}
+#full[hidden]{display:none}
+#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center}
+#skins button{width:48px;height:48px;padding:0;background:var(--snow);box-shadow:0 5px 0 #c9a9b8}
+#skins button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:-1px}
+#skins button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#skins svg{width:40px;height:40px;display:block;margin:auto}
+#skins .lock{display:none}
+#skins .locked .lock{display:block}
+#skins .locked svg>:not(.lock){opacity:.55}
+#extras{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center;margin:auto 0 10px;padding-top:16px}
+#purse,#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--snow);border-radius:14px;padding:4px 6px 4px 14px;min-height:52px}
+#purse{padding-right:14px}
+#extras button{height:44px;font-size:16px;padding:0 14px;border-radius:10px;box-shadow:none}
+#extras button:active{transform:none}
+#buy[hidden]{display:none}
+#ctl{gap:4px;padding-left:12px;font-size:15px}
+#ctl button{background:transparent;color:var(--ink);padding:0 11px}
+#ctl button[aria-pressed=true]{background:var(--ink);color:#fff}
+body:not(.touch) #ctl{display:none}
+body:not([data-mode=play]) #pause,body:not([data-mode=play]) #pad,body:not(.touch) #pad,body:not([data-ctl=pad]) #pad{display:none}
+#pad{position:fixed;inset:auto calc(16px + var(--r)) calc(clamp(40px,11vh,96px) + var(--b)) calc(16px + var(--l));display:flex;gap:12px;align-items:flex-end;pointer-events:none}
+#pad button{pointer-events:auto;touch-action:none;width:72px;height:72px;padding:0;border-radius:50%;background:rgba(255,246,240,.78);color:var(--ink);box-shadow:0 4px 0 rgba(43,31,77,.35)}
+#pad button.on{transform:translateY(3px);background:#fff;box-shadow:none}
+#pad #up{margin-left:auto;width:88px;height:88px;background:var(--hot);color:#fff;box-shadow:0 5px 0 #a81d35}
+#pad svg{width:34px;height:34px;display:block;margin:auto;pointer-events:none}
+@media(max-width:400px){#hud{gap:14px}#hud div{font-size:23px}#pad button{width:66px;height:66px}}
+@media(max-height:480px){#menu{padding-top:calc(16px + var(--t));padding-bottom:calc(12px + var(--b))}h1{font-size:34px}#msg{margin:6px 0 12px;font-size:16px;max-width:none}#keys{font-size:14px;padding:6px 14px}#extras{margin-bottom:8px;padding-top:8px}#purse,#ctl{min-height:46px;padding-top:1px;padding-bottom:1px}body:not([data-mode=play]) #hud{display:none}#boss{top:calc(14px + var(--t))!important}#pop{top:calc(44px + var(--t))!important}}
+#home{position:fixed;top:calc(14px + var(--t));right:calc(16px + var(--r));height:44px;display:flex;align-items:center;padding:0 16px;border-radius:14px;background:var(--snow);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 4px 0 #c9a9b8}
+#home:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+body[data-mode=play] #home{display:none}
+#pop{position:fixed;left:8px;right:8px;top:calc(110px + var(--t));text-align:center;font-weight:900;font-size:24px;line-height:1.2;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s}
+#boss{position:fixed;left:0;right:0;top:calc(78px + var(--t));text-align:center;font-weight:900;font-size:20px;pointer-events:none}
+#boss[hidden]{display:none}
+#boss span{color:var(--hot);letter-spacing:2px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div><span id="score">0</span><small>очки</small></div>
+  <div><span id="fish">0</span><small>рыба</small></div>
+  <div id="lives" role="img" aria-label="Жизни: 3">♥&#xFE0E;♥&#xFE0E;♥&#xFE0E;</div>
+  <button id="pause" aria-label="Пауза">II</button>
+</div>
+<div id="boss" hidden><b id="bossname">Босс</b> <span id="bosshp"></span></div>
+<div id="pop" aria-live="polite"></div>
+<main id="menu">
+  <h1 id="title">Пингвин с горки</h1>
+  <p id="msg">Загружаю склон…</p>
+  <div id="row"><button id="go" disabled>Поехали</button><button id="full" aria-label="На весь экран" title="На весь экран" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <div id="skins" role="group" aria-label="Скин пингвина">
+      <button data-skin="pink" aria-label="Розовая пингвиниха" title="Розовая пингвиниха"><svg viewBox="0 0 44 44"><circle cx="22" cy="23" r="18" fill="#e57fb4"/><g fill="#fff"><circle cx="15" cy="21" r="8"/><circle cx="29" cy="21" r="8"/><ellipse cx="22" cy="30" rx="15" ry="8.5"/></g><path d="M11 22q3.500-5 7 0M26 22q3.500-5 7 0" fill="none" stroke="#15122b" stroke-width="2" stroke-linecap="round"/><ellipse cx="22" cy="26.500" rx="5.500" ry="2.800" fill="#f8cb2c"/><path d="M31 8l-7-5v10zM31 8l7-5v10z" fill="#e8374a"/></svg></button>
+      <button data-skin="classic" aria-label="Классический пингвин" title="Классический пингвин"><svg viewBox="0 0 44 44"><circle cx="22" cy="21" r="18" fill="#2a2752"/><ellipse cx="22" cy="25" rx="13" ry="11" fill="#fff"/><circle cx="16" cy="21" r="2.300" fill="#15122b"/><circle cx="28" cy="21" r="2.300" fill="#15122b"/><path d="M17 25h10l-5 6z" fill="#ff8a1f"/><path d="M6 33q16 9 32 0v6q-16 7-32 0z" fill="#e8374a"/></svg></button>
+      <button data-skin="hermione" aria-label="Гермиона" title="Гермиона"><svg viewBox="0 0 44 44"><path d="M22 3C8 3 3 14 4 24c0 7-2 9-1 12 5 2 33 2 38 0 1-3-1-5-1-12C41 14 36 3 22 3z" fill="#80502a"/><ellipse cx="22" cy="23" rx="12" ry="13" fill="#fff"/><path d="M10 20c1-9 8-11 12-11s11 2 12 11c-5-1-9-4-11-7-3 4-8 6-13 7z" fill="#80502a"/><circle cx="17" cy="23" r="2" fill="#15122b"/><circle cx="27" cy="23" r="2" fill="#15122b"/><path d="M17.500 27h9L22 32z" fill="#ff8a1f"/><path d="M7 35q15 6 30 0v6q-15 5-30 0z" fill="#a3182b"/><path d="M13 37l5 1v5l-5-1zM26 38l5-1v5l-5 1z" fill="#f2b21c"/></svg></button>
+      <button data-skin="snape" aria-label="Снейп" title="Снейп"><svg viewBox="0 0 44 44"><path d="M22 3C10 3 7 13 7 21v15h30V21C37 13 34 3 22 3z" fill="#17141d"/><path d="M22 9c-7 2-10 8-10 15 0 8 5 12 10 12s10-4 10-12c0-7-3-13-10-15z" fill="#f3ead6"/><path d="M13 19l7 3M31 19l-7 3" stroke="#17141d" stroke-width="2.200" stroke-linecap="round"/><circle cx="17" cy="24" r="1.800" fill="#15122b"/><circle cx="27" cy="24" r="1.800" fill="#15122b"/><path d="M18 26h8l-3 9q-3-1-5-9z" fill="#d9952f"/><path d="M5 43l5-9q12 7 24 0l5 9z" fill="#2c2735"/></svg></button>
+      <button data-skin="bellatrix" aria-label="Беллатриса" title="Беллатриса"><svg viewBox="0 0 44 44"><g fill="#1b1522"><circle cx="22" cy="12" r="10"/><circle cx="11" cy="14" r="8"/><circle cx="33" cy="14" r="8"/><circle cx="7" cy="25" r="7"/><circle cx="37" cy="25" r="7"/><circle cx="8" cy="36" r="6"/><circle cx="36" cy="36" r="6"/></g><ellipse cx="22" cy="25" rx="11" ry="12" fill="#f4e9ee"/><path d="M14 14q-6 6-5 18M31 13q5 7 4 19" stroke="#b9b2c4" stroke-width="2" fill="none"/><path d="M13 21q4-3 7 1M31 21q-4-3-7 1" stroke="#5b2a6e" stroke-width="3" fill="none"/><circle cx="17" cy="24" r="1.900" fill="#15122b"/><circle cx="27" cy="24" r="1.900" fill="#15122b"/><path d="M17.500 28h9L22 33z" fill="#a3182b"/></svg></button>
+      <button data-skin="voldemort" aria-label="Волан-де-Морт" title="Волан-де-Морт"><svg viewBox="0 0 44 44"><path d="M3 43q3-14 19-14t19 14z" fill="#1f2a26"/><ellipse cx="22" cy="20" rx="14" ry="17" fill="#d5dccb"/><path d="M12 15l7 3M32 15l-7 3" stroke="#8f9a86" stroke-width="2" stroke-linecap="round"/><ellipse cx="16.500" cy="20" rx="3" ry="2.200" fill="#d5122f"/><ellipse cx="27.500" cy="20" rx="3" ry="2.200" fill="#d5122f"/><path d="M20.500 24v3M23.500 24v3" stroke="#3b4238" stroke-width="1.600" stroke-linecap="round"/><path d="M16 31q6 3 12 0" stroke="#3b4238" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M7 38q15 6 30 0" stroke="#3f8f4f" stroke-width="4" fill="none" stroke-linecap="round"/></svg></button>
+      <button data-skin="gold" aria-label="Золотой пингвин" title="Золотой пингвин"><svg viewBox="0 0 44 44"><g class="bird"><circle cx="22" cy="25" r="17" fill="#f2b21c"/><ellipse cx="22" cy="29" rx="12" ry="10" fill="#fff6d8"/><path d="M8 21h28v3q-3 5-8 4-4-1-6-5-2 4-6 5-5 1-8-4z" fill="#15122b"/><path d="M17 29h10l-5 6z" fill="#ff8a1f"/><path d="M12 10V1l5 4 5-5 5 5 5-4v9z" fill="#c98500"/></g></svg></button>
+    </div></div>
+  <div id="extras">
+    <div id="purse"><span id="money" aria-live="polite"></span><button id="buy" hidden></button></div>
+    <div id="ctl" role="group" aria-label="Управление"><span>Управление</span><button data-ctl="touch">Касанием</button><button data-ctl="pad">Стрелками</button></div>
+  </div>
+  <p id="keys">Рулить: ← → или A D. Прыжок: пробел. Пауза: Esc.</p>
+</main>
+<a id="home" href="index.html">Все игры</a>
+<div id="pad">
+  <button id="left" aria-label="Влево"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4v16L5 12z"/></svg></button>
+  <button id="right" aria-label="Вправо"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 4v16l11-8z"/></svg></button>
+  <button id="up" aria-label="Прыжок"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 10h-5v8H8v-8H3z"/></svg></button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+let renderer;
+try { renderer = self.THREE && new THREE.WebGLRenderer({canvas: $('c'), antialias: true}); } catch {}
+if (!renderer) {
+  $('msg').textContent = self.THREE ? 'Браузер не смог включить 3D-графику. Попробуй другой браузер.' : 'Не загрузилась 3D-библиотека. Проверь интернет и обнови страницу.';
+} else {
+
+/* ---------- Сцена ---------- */
+let ratio = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(ratio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(new THREE.Color('#f9b79c').convertSRGBToLinear(), 45, 125);
+const cam = new THREE.PerspectiveCamera(60, 1, .1, 400);
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+scene.background = canvasTex(4, 512, (g, w, h) => {
+  const s = g.createLinearGradient(0, 0, 0, h);
+  s.addColorStop(0, '#9b8fd9'); s.addColorStop(.3, '#f2a6b8');
+  s.addColorStop(.55, '#ffc9a3'); s.addColorStop(1, '#f9b79c');
+  g.fillStyle = s; g.fillRect(0, 0, w, h);
+});
+
+scene.add(new THREE.HemisphereLight('#ffe9e0', '#a99be0', .68));
+const sun = new THREE.DirectionalLight('#ffd9b0', .5);
+sun.position.set(-16, 22, -8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, {left: -22, right: 22, top: 30, bottom: -40, near: 1, far: 90});
+sun.target.position.set(0, 0, -14);
+scene.add(sun, sun.target);
+
+const lin = c => new THREE.Color(c).convertSRGBToLinear();
+const mat = (color, {emissive = '#000', ...o} = {}) => new THREE.MeshLambertMaterial({color: lin(color), emissive: lin(emissive), ...o});
+const M = {
+  snow: mat('#fff4ee'), pine: mat('#1f6f6b'), pine2: mat('#2c8a7d'), trunk: mat('#7a4636'),
+  rock: mat('#77699f'), navy: mat('#2a2752'), white: mat('#ffffff'),
+  orange: mat('#ff8a1f'), red: mat('#e8374a'), black: mat('#15122b'), fish: mat('#ffb31a', {emissive: '#7a3d00'}),
+  ramp: mat('#63c6e8'), wood: mat('#a35f3d'), ring: mat('#f0c49a'),
+  heart: mat('#ff2f55', {emissive: '#8a0f2c'}), gold: mat('#ffc21a', {emissive: '#a86400'}),
+  skin: mat('#d9a076'), skin2: mat('#c98c63'), hair: mat('#1d1613'), lips: mat('#b0604f'),
+  blush: mat('#f0697c'), iris: mat('#2b160d'),
+  pink: mat('#ff9cc4', {emissive: '#7a3050'}), silver: mat('#b4c3ee', {emissive: '#1c2340'}),
+  idol: mat('#f2c6a4'), idol2: mat('#e2ae8b'), idolLips: mat('#e0607a'), blue: mat('#3f6fb5'),
+  demon: mat('#c3b0cf'), demon2: mat('#a08bb4'), demonLips: mat('#7a2f55'), raven: mat('#17121f'),
+  eye: mat('#ffc400', {emissive: '#e08a00'}), mark: mat('#7b22d6', {emissive: '#5a14b0'}), gat: mat('#0e0c14'),
+  robe: mat('#2c2735'), cloak: mat('#1f2a26'), curls: mat('#80502a'), curls2: mat('#96632f'), ink: mat('#1b1720'), streak: mat('#b9b2c4'),
+  wine: mat('#a3182b'), honey: mat('#f2b21c'), sallow: mat('#f3ead6'), pale: mat('#d5dccb'), pale2: mat('#aab49f'), hook: mat('#d9952f'),
+  violet: mat('#5b2a6e'), snake: mat('#3f8f4f'), snake2: mat('#a9c95a'), evil: mat('#ff1f35', {emissive: '#8a0010'}),
+  plush: mat('#e57fb4'), sunny: mat('#f8cb2c'), cream: mat('#fff3cf'), crown: mat('#c98500', {emissive: '#5a3300'}),
+  shiny: new THREE.MeshPhongMaterial({color: lin('#f5b21a'), emissive: lin('#5a3500'), specular: lin('#fff0b0'), shininess: 55}),
+  bead: mat('#d9a93a', {emissive: '#4a3000'}), lampWhite: mat('#ffffff', {emissive: '#9ab8ff'}),
+  fire1: new THREE.MeshBasicMaterial({color: lin('#ff5a00')}), fire2: new THREE.MeshBasicMaterial({color: lin('#ffd23c')})
+};
+const G = {
+  ball: new THREE.SphereGeometry(1, 20, 14), box: new THREE.BoxGeometry(1, 1, 1),
+  cone: new THREE.ConeGeometry(1, 1, 7), beak: new THREE.ConeGeometry(1, 1, 5),
+  cyl: new THREE.CylinderGeometry(1, 1, 1, 9), rock: new THREE.DodecahedronGeometry(1)
+};
+function part(parent, geo, m, pos, scale, rot) {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(...pos); o.scale.set(...scale);
+  if (rot) o.rotation.set(...rot);
+  o.castShadow = true;
+  parent.add(o);
+  return o;
+}
+
+/* Склеивает детали группы в одну-две сетки: телефону намного легче рисовать.
+   Цвет уходит в вершины, светящиеся материалы остаются отдельными */
+const plain = new THREE.MeshLambertMaterial({vertexColors: true});
+function bake(g) {
+  const sets = new Map();
+  for (const o of [...g.children]) {
+    if (!o.isMesh) continue;
+    o.updateMatrix(); g.remove(o);
+    const m = o.material, key = m.isMeshLambertMaterial && !m.transparent && !m.emissive.getHex() ? plain : m;
+    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix);
+    if (!sets.has(key)) sets.set(key, []);
+    sets.get(key).push([geo, m.color]);
+  }
+  for (const [m, list] of sets) {
+    const n = list.reduce((a, [geo]) => a + geo.attributes.position.count, 0);
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    let at = 0;
+    for (const [geo, c] of list) {
+      pos.set(geo.attributes.position.array, at); nor.set(geo.attributes.normal.array, at);
+      for (let i = 0; i < geo.attributes.position.count; i++) c.toArray(col, at + i * 3);
+      at += geo.attributes.position.count * 3;
+    }
+    const all = new THREE.BufferGeometry();
+    [['position', pos], ['normal', nor], ['color', col]].forEach(([k, a]) => all.setAttribute(k, new THREE.BufferAttribute(a, 3)));
+    part(g, all, m, [0, 0, 0], [1, 1, 1]);
+  }
+  return g;
+}
+
+/* Склон: текстура едет навстречу, поэтому видна скорость */
+const snowTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#fff1ea'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 150; i++) {
+    g.fillStyle = i % 3 ? 'rgba(196,170,220,.28)' : 'rgba(255,255,255,.9)';
+    g.beginPath();
+    g.ellipse(rnd(12, w - 12), rnd(30, h - 30), rnd(2, 9), rnd(6, 26), 0, 0, 7);
+    g.fill();
+  }
+});
+snowTex.wrapS = snowTex.wrapT = THREE.RepeatWrapping;
+snowTex.repeat.set(12, 12);
+snowTex.anisotropy = 8;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshLambertMaterial({map: snowTex}));
+ground.rotation.x = -Math.PI / 2;
+ground.position.z = -80;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* Ограждение: полосы едут вместе со склоном, столбики живут в общем списке */
+const FENCE = 8.5;
+const rails = [-1, 1].map(s => {
+  const tex = canvasTex(64, 8, (g, w, h) => {
+    g.fillStyle = '#fff4ee'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e8374a'; g.fillRect(0, 0, w / 2, h);
+  });
+  tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = 30;
+  for (const y of [.55, 1.15]) {
+    const r = new THREE.Mesh(new THREE.PlaneGeometry(150, .3), new THREE.MeshLambertMaterial({map: tex, side: THREE.DoubleSide}));
+    r.position.set(s * (FENCE - .12), y, -61);
+    r.rotation.y = -s * Math.PI / 2;
+    r.castShadow = true;
+    scene.add(r);
+  }
+  return {tex, s};
+});
+
+/* Горы и солнце на горизонте */
+const sky = c => new THREE.MeshBasicMaterial({color: lin(c), fog: false});
+const disc = new THREE.Mesh(new THREE.CircleGeometry(17, 48), sky('#fff0c9'));
+disc.position.set(-34, 26, -190);
+scene.add(disc);
+[['#d98fb0', -170, 1.25], ['#b57bb5', -150, .85]].forEach(([c, z, k], layer) => {
+  for (let i = 0; i < 9; i++) {
+    const h = rnd(24, 44) * k, m = new THREE.Mesh(new THREE.ConeGeometry(h * 1.05, h, 5), sky(c));
+    m.position.set((i - 4) * 36 + layer * 16, h / 2 - 3, z);
+    m.rotation.y = rnd(0, 3);
+    scene.add(m);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(h * .34, h * .32, 5), sky(layer ? '#f3c3cf' : '#f7cfcf'));
+    cap.position.set(m.position.x, h - 3 - h * .155, z + .4);
+    cap.rotation.y = m.rotation.y;
+    scene.add(cap);
+  }
+});
+
+/* ---------- Пингвин (едет на животе, головой вперёд) ---------- */
+const hero = new THREE.Group(), body = new THREE.Group();
+hero.add(body); scene.add(hero);
+const looks = {}, wings = [], scarf = [], capes = [];
+for (const k of ['pink', 'classic', 'hermione', 'snape', 'bellatrix', 'voldemort', 'gold']) body.add(looks[k] = new THREE.Group());
+function wing(g, s, x, m, under) {
+  const p = new THREE.Group();
+  p.position.set(s * x, .7, -.3); p.userData.s = s;
+  part(p, G.ball, m, [s * .42, 0, .12], [.5, .09, .24], [0, -s * .4, 0]);
+  if (under) part(p, G.ball, under, [s * .42, -.035, .12], [.47, .08, .215], [0, -s * .4, 0]);
+  g.add(p); wings.push(p);
+  return p;
+}
+/* хвост шарфа: развевается, поэтому живёт отдельными кусочками */
+function tail(g, colors) {
+  for (let i = 0; i < 5; i++) {
+    const p = part(g, G.box, colors[i % colors.length], [.2, 1.35, -.35 + i * .3], [.3, .08, .34]);
+    p.userData.i = i; scarf.push(p);
+  }
+}
+{
+  /* классический, в шарфе */
+  const g = looks.classic;
+  part(g, G.ball, M.navy, [0, .62, 0], [.68, .56, 1.05]);
+  part(g, G.ball, M.white, [0, .5, -.05], [.6, .48, 1]);
+  part(g, G.ball, M.navy, [0, 1.02, -.95], [.5, .48, .5]);
+  part(g, G.ball, M.white, [0, .94, -1.13], [.39, .34, .36]);
+  part(g, G.beak, M.orange, [0, .95, -1.58], [.14, .4, .14], [-Math.PI / 2, 0, 0]);
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.black, [s * .25, 1.12, -1.38], [.07, .09, .06]);
+    part(g, G.ball, M.orange, [s * .3, .42, 1.08], [.2, .09, .34], [0, s * .3, 0]);
+    wing(g, s, .58, M.navy);
+  }
+  part(g, new THREE.TorusGeometry(.44, .13, 8, 18), M.red, [0, .88, -.6], [1, .95, 1], [.25, 0, 0]);
+  tail(g, [M.red]);
+}
+/* ---------- Волшебники ---------- */
+function wizard(g, {coat, face, belly = M.white, beak = M.orange, sleeve = coat, wand = M.wood, head = coat}) {
+  const fine = new THREE.SphereGeometry(1, 36, 24);
+  part(g, fine, coat, [0, .64, 0], [.7, .56, 1.05]);
+  part(g, fine, belly, [0, .49, -.05], [.61, .47, .99]);
+  part(g, fine, head, [0, 1.02, -.95], [.5, .48, .5]);
+  part(g, fine, face, [0, .96, -1.13], [.41, .38, .37]);
+  for (const s of [-1, 1]) {
+    part(g, G.ball, beak || M.pale2, [s * .3, .42, 1.08], [.2, .09, .34], [0, s * .3, 0]);
+    const p = wing(g, s, .6, sleeve);
+    if (s > 0) part(p, G.cyl, wand, [.84, .02, -.22], [.028, .85, .028], [Math.PI / 2 - .1, 0, 0]);
+  }
+}
+/* волосы: пряди веером от макушки, спереди открывают лицо, сзади ложатся на спину */
+function mane(g, pick, {n, reach, size = 1, amp = 0, turns = 0, r = .15, long = 1}) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / (n - 1) * 2 - 1) * reach, x = Math.sin(a), c = Math.cos(a), back = Math.max(0, c), k = c < 0 ? .5 : 1;
+    const path = new THREE.CatmullRomCurve3([
+      [x * .06, 1.5, -.95], [x * .47 * size, 1.44, -.95 + c * .4 * size * k], [x * .62 * size, 1.06 + .27 * back, -.93 + c * .62 * size * k],
+      [x * .68 * size, 1.06 - .46 * long + (.2 + .46 * long) * back, -.9 + c * (.5 + .5 * long) * size * k]
+    ].map(p => new THREE.Vector3(...p)));
+    const pts = [];
+    for (let j = 0; j <= 14; j++) {
+      const t = j / 14, q = path.getPoint(t), w = t * turns * Math.PI * 2 + i * 1.7, m = amp * Math.min(1, t * 2);
+      pts.push([q.x + Math.cos(w) * m, q.y + Math.sin(w) * m, q.z + Math.sin(w + 1) * m * .5]);
+    }
+    strand(g, pick(i), pts, r, amp ? 34 : 18);
+  }
+}
+/* плащ: сетка, которая колышется на ветру */
+function cape(g, m, size = 1) {
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 8, 10), new THREE.MeshLambertMaterial({color: m.color, side: THREE.DoubleSide}));
+  o.castShadow = true; o.frustumCulled = false; o.userData = {size};
+  g.add(o); capes.push(o);
+}
+function flap(t, sway) {
+  for (const o of capes) {
+    if (!o.parent.visible) continue;
+    const p = o.geometry.attributes.position, uv = o.geometry.attributes.uv, k = o.userData.size;
+    for (let i = 0; i < p.count; i++) {
+      const u = uv.getX(i) * 2 - 1, v = 1 - uv.getY(i), x = u * (.3 + .58 * Math.sqrt(v)) * k;
+      p.setXYZ(i, x - sway * v * v * .03, 1.3 - .16 * v * v - .72 * x * x + Math.sin(t * 9 - v * 5 + u * 1.5) * .09 * v, -.62 + v * 2.1 * k);
+    }
+    p.needsUpdate = true; o.geometry.computeVertexNormals();
+  }
+}
+{
+  /* Гермиона: пышные каштановые волосы, полосатый шарф, палочка */
+  const g = looks.hermione;
+  wizard(g, {coat: M.robe, face: M.white, head: M.curls});
+  part(g, G.beak, M.orange, [0, .95, -1.6], [.13, .34, .13], [-Math.PI / 2, 0, 0]);
+  part(g, G.ball, M.curls, [0, 1.12, -.84], [.57, .47, .52]);
+  mane(g, i => i % 3 ? M.curls : M.curls2, {n: 15, reach: 2.15, size: 1.12, amp: .055, turns: 1.6, r: .17});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.black, [s * .2, 1.1, -1.44], [.062, .082, .05]);
+    part(g, G.ball, M.white, [s * .2 + .02, 1.13, -1.486], [.018, .02, .012]);
+    part(g, G.ball, M.curls, [s * .2, 1.225, -1.42], [.09, .017, .03], [0, -s * .3, s * .12]);
+    part(g, G.ball, M.blush, [s * .29, .97, -1.4], [.055, .035, .03]);
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2;
+    part(g, G.ball, i % 2 ? M.honey : M.wine, [Math.sin(a) * .46, .86 - Math.cos(a) * .04, -.66 + Math.cos(a) * .4], [.14, .14, .14]);
+  }
+  bake(g);
+  tail(g, [M.wine, M.honey]);
+}
+{
+  /* Снейп: чёрная мантия, прямые волосы на пробор, крючковатый клюв, хмурые брови */
+  const g = looks.snape;
+  wizard(g, {coat: M.robe, face: M.sallow, belly: M.ink, beak: M.hook, wand: M.black});
+  part(g, G.beak, M.hook, [0, 1, -1.58], [.13, .36, .15], [-Math.PI / 2 - .12, 0, 0]);
+  part(g, G.beak, M.hook, [0, .9, -1.735], [.055, .2, .055], [Math.PI - .25, 0, 0]);
+  part(g, G.ball, M.ink, [0, 1.12, -.86], [.54, .45, .5]);
+  mane(g, () => M.ink, {n: 17, reach: 2.55, size: .98, r: .13, long: .72});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.black, [s * .18, 1.09, -1.45], [.055, .055, .045]);
+    part(g, G.ball, M.sallow, [s * .18, 1.135, -1.46], [.085, .035, .05]);
+    part(g, G.ball, M.ink, [s * .17, 1.19, -1.455], [.12, .024, .035], [0, -s * .25, s * .38]);
+  }
+  /* белый воротничок и ряд пуговиц */
+  part(g, new THREE.TorusGeometry(.4, .06, 8, 22), M.white, [0, .84, -.72], [1, .95, 1], [.2, 0, 0]);
+  for (let i = 0; i < 5; i++) part(g, G.ball, M.streak, [0, .56 - i * .06, -.99 + i * .05], [.03, .03, .03]);
+  bake(g);
+  cape(g, M.ink, 1.08);
+}
+{
+  /* Беллатриса: огромная копна чёрных кудрей с седыми прядями, тёмные веки, корсет */
+  const g = looks.bellatrix;
+  wizard(g, {coat: M.ink, face: M.white, belly: M.violet, sleeve: M.robe, beak: M.wine, wand: M.streak});
+  part(g, G.beak, M.wine, [0, .95, -1.6], [.12, .34, .11], [-Math.PI / 2, 0, 0]);
+  part(g, G.ball, M.ink, [0, 1.18, -.82], [.64, .5, .56]);
+  mane(g, i => i === 5 || i === 16 ? M.streak : M.ink, {n: 22, reach: 2.2, size: 1.32, amp: .1, turns: 2.6, r: .13, long: 1.05});
+  mane(g, i => i === 6 ? M.streak : M.ink, {n: 11, reach: 1.7, size: 1.05, amp: .11, turns: 2.2, r: .15, long: .5});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.violet, [s * .2, 1.125, -1.425], [.12, .095, .06], [0, -s * .3, s * .2]);
+    part(g, G.ball, M.white, [s * .195, 1.1, -1.465], [.075, .055, .035]);
+    part(g, G.ball, M.black, [s * .185, 1.1, -1.495], [.036, .045, .02]);
+    part(g, G.ball, M.ink, [s * .2, 1.235, -1.42], [.12, .018, .03], [0, -s * .3, s * .3]);
+    for (let i = 0; i < 4; i++) part(g, G.box, M.streak, [0, .3 - i * .03, -.72 + i * .22], [.26, .02, .03], [0, s * .7, 0]);
+  }
+  bake(g);
+}
+{
+  /* Волан-де-Морт: лысый и бледный, вместо клюва две щёлки, красные глаза, на шее Нагайна */
+  const g = looks.voldemort;
+  wizard(g, {coat: M.cloak, face: M.pale, belly: M.ink, beak: null, wand: M.white, head: M.pale});
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.pale2, [s * .19, 1.12, -1.425], [.125, .085, .06], [0, -s * .3, s * .25]);
+    part(g, G.ball, M.evil, [s * .19, 1.11, -1.462], [.085, .056, .04], [0, -s * .3, s * .25]);
+    part(g, G.ball, M.black, [s * .185, 1.11, -1.5], [.014, .05, .012]);
+    part(g, G.ball, M.pale2, [s * .18, 1.185, -1.44], [.11, .02, .03], [0, -s * .4, s * .32]);
+    part(g, G.ball, M.black, [s * .042, .975, -1.5], [.013, .045, .012], [0, 0, -s * .25]);
+  }
+  part(g, new THREE.TorusGeometry(.13, .012, 6, 16, Math.PI * .8), M.black, [0, .945, -1.475], [1, .6, 1], [.15, 0, Math.PI * 1.1]);
+  const ring = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = -.6 + i / 16 * 7.4;
+    ring.push([Math.sin(a) * .5, .84 + i * .018, -.68 + Math.cos(a) * .42]);
+  }
+  ring.push([.62, 1.28, -.95], [.62, 1.42, -1.12]);
+  strand(g, M.snake, ring, .1, 60);
+  part(g, G.ball, M.snake, [.62, 1.44, -1.2], [.12, .085, .18]);
+  for (const s of [-1, 1]) part(g, G.ball, M.honey, [.62 + s * .08, 1.49, -1.26], [.03, .03, .03]);
+  part(g, G.box, M.red, [.62, 1.42, -1.42], [.025, .012, .14]);
+  bake(g);
+  cape(g, M.cloak, 1.15);
+}
+{
+  /* розовая плюшевая: белая мордочка, глаза-улыбки, жёлтые клюв и лапки, бантик */
+  const g = looks.pink, smile = new THREE.TorusGeometry(.07, .017, 6, 14, Math.PI), fine = new THREE.SphereGeometry(1, 48, 32);
+  part(g, fine, M.plush, [0, .68, 0], [.75, .58, 1.05]);
+  part(g, fine, M.white, [0, .5, -.04], [.67, .48, .98]);
+  part(g, G.ball, M.plush, [0, .72, 1], [.14, .1, .2], [.4, 0, 0]);
+  part(g, fine, M.plush, [0, 1.06, -.92], [.57, .54, .54]);
+  part(g, fine, M.white, [0, .92, -1.14], [.44, .25, .36]);
+  part(g, G.ball, M.sunny, [0, 1.045, -1.55], [.2, .05, .2], [.1, 0, 0]);
+  part(g, G.ball, M.sunny, [0, .985, -1.52], [.17, .045, .17], [-.1, 0, 0]);
+  for (const s of [-1, 1]) {
+    part(g, fine, M.white, [s * .21, 1.16, -1.17], [.21, .25, .28]);
+    part(g, smile, M.black, [s * .235, 1.17, -1.455], [1, 1, 1], [0, -s * .2, 0]);
+    part(g, G.ball, M.sunny, [s * .32, .42, 1.08], [.23, .11, .3], [0, s * .3, 0]);
+    for (const k of [-1, 0, 1]) part(g, G.ball, M.sunny, [s * .4 + k * .12, .42, 1.33 - Math.abs(k) * .05], [.085, .09, .12]);
+    part(g, G.ball, M.red, [.2 + s * .19, 1.62 - s * .05, -.86], [.19, .14, .08], [0, 0, s * .45 - .25]);
+    wing(g, s, .64, M.plush, M.white);
+  }
+  part(g, G.ball, M.red, [.2, 1.6, -.86], [.08, .09, .1]);
+}
+{
+  /* золотой: корона и чёрные очки */
+  const g = looks.gold, fine = new THREE.SphereGeometry(1, 40, 28);
+  part(g, fine, M.shiny, [0, .64, 0], [.7, .56, 1.05]);
+  part(g, fine, M.cream, [0, .49, -.05], [.61, .47, .99]);
+  part(g, fine, M.shiny, [0, 1.02, -.95], [.5, .48, .5]);
+  part(g, fine, M.cream, [0, .92, -1.13], [.39, .32, .36]);
+  part(g, G.beak, M.orange, [0, .93, -1.58], [.14, .4, .14], [-Math.PI / 2, 0, 0]);
+  part(g, G.box, M.black, [0, 1.17, -1.42], [.2, .05, .05]);
+  for (const s of [-1, 1]) {
+    part(g, G.ball, M.black, [s * .21, 1.13, -1.38], [.17, .12, .08], [0, -s * .35, 0]);
+    part(g, G.box, M.black, [s * .43, 1.17, -1.14], [.04, .05, .46], [0, s * .32, 0]);
+    part(g, G.ball, M.orange, [s * .3, .42, 1.08], [.2, .09, .34], [0, s * .3, 0]);
+    wing(g, s, .6, M.shiny);
+  }
+  part(g, new THREE.CylinderGeometry(.33, .29, .16, 20), M.crown, [0, 1.52, -.88], [1, 1, 1]);
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, x = Math.sin(a) * .28, z = -.88 + Math.cos(a) * .28;
+    part(g, G.beak, M.crown, [x, 1.68, z], [.1, .24, .1]);
+    part(g, G.ball, M.red, [x * 1.02, 1.82, z], [.05, .05, .05]);
+  }
+}
+/* копилка и магазин: платный скин можно примерить, но ехать в нём только после покупки */
+const PRICES = {snape: 80, bellatrix: 120, voldemort: 150, gold: 200}, store = {
+  get(k) { try { return localStorage.getItem('penguin-' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('penguin-' + k, v); } catch {} }
+};
+let bank = Math.max(0, Math.floor(+store.get('bank')) || 0), worn = 'pink', look = 'pink';
+const bought = new Set(Object.keys(PRICES).filter(k => store.get(k) === '1'));
+const mine = name => !PRICES[name] || bought.has(name);
+/* дописывает только новую рыбу, чтобы вторая открытая вкладка не затёрла копилку */
+let saved = bank;
+function save() {
+  if (bank === saved) return;
+  bank = Math.max(0, (Math.floor(+store.get('bank')) || 0) + bank - saved);
+  saved = bank; store.set('bank', bank);
+}
+const skins = [...document.querySelectorAll('#skins button')];
+for (const b of skins) if (PRICES[b.dataset.skin]) b.firstElementChild.insertAdjacentHTML('beforeend',
+  '<g class="lock"><circle cx="34" cy="34" r="10" fill="#2b1f4d"/><path d="M31 33v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="29" y="33" width="10" height="7" rx="1.500" fill="#fff"/></g>');
+function shop() {
+  const trying = !mine(look), price = PRICES[look];
+  $('money').textContent = !trying ? `Рыба в копилке: ${bank}`
+    : bank >= price ? `Рыба в копилке: ${bank}` : `Цена: ${price} рыб. Осталось собрать: ${price - bank}`;
+  $('buy').hidden = !trying || bank < price;
+  $('buy').textContent = `Купить за ${price} рыб`;
+  for (const b of skins) {
+    b.setAttribute('aria-pressed', b.dataset.skin === look);
+    b.classList.toggle('locked', !mine(b.dataset.skin));
+    b.setAttribute('aria-label', b.title + (mine(b.dataset.skin) ? '' : `, закрыт, цена ${PRICES[b.dataset.skin]} рыб`));
+  }
+}
+function wear(name) {
+  look = looks[name] ? name : 'pink';
+  for (const k in looks) looks[k].visible = k === look;
+  flap(0, 0);
+  if (mine(look)) { worn = look; store.set('skin', look); }
+  shop();
+}
+{
+  const last = store.get('skin');
+  wear(last && mine(last) ? last : 'pink');
+}
+for (const b of skins) b.onclick = () => {
+  wear(b.dataset.skin);
+  (!mine(look) && bank >= PRICES[look] ? $('buy') : $('go')).focus({preventScroll: true});
+};
+$('buy').onclick = () => {
+  if (mine(look) || bank < PRICES[look]) return;
+  bank -= PRICES[look]; bought.add(look);
+  save(); store.set(look, '1');
+  wear(look); beep(600, 1800, .4, 'triangle');
+  $('go').focus({preventScroll: true});
+};
+
+/* ---------- Босс: летающая голова с шеей, смотрит на игрока ---------- */
+G.heart = (() => {
+  const s = new THREE.Shape();
+  s.moveTo(0, -.9);
+  s.bezierCurveTo(-1.5, .1, -.95, 1.05, 0, .45);
+  s.bezierCurveTo(.95, 1.05, 1.5, .1, 0, -.9);
+  const g = new THREE.ExtrudeGeometry(s, {depth: .3, bevelEnabled: true, bevelSize: .1, bevelThickness: .1, bevelSegments: 2, curveSegments: 10});
+  g.center();
+  return g;
+})();
+G.head = (() => {
+  const g = new THREE.SphereGeometry(1, 36, 28), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), k = Math.max(0, -y);
+    p.setXYZ(i, p.getX(i) * .8 * (1 + .1 * Math.sin(k * Math.PI) - .16 * k * k), y * 1.12, p.getZ(i) * .9 * (1 + (p.getZ(i) > 0 ? .1 * k : -.25 * k)));
+  }
+  g.computeVertexNormals();
+  return g;
+})();
+const boss = new THREE.Group(), bossHead = new THREE.Group();
+boss.scale.setScalar(2.5); boss.visible = false; scene.add(boss); boss.add(bossHead);
+/* прядь: сверху округлая, книзу сужается и чуть загибается к лицу */
+G.lock = (() => {
+  const g = new THREE.SphereGeometry(1, 14, 16), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), k = .12 + .88 * Math.pow((y + 1) / 2, .6);
+    p.setXYZ(i, p.getX(i) * k, y, p.getZ(i) * k);
+  }
+  g.computeVertexNormals();
+  return g;
+})();
+/* три облика: простак, айдол, демон. Виден только один */
+const forms = [M.skin2, M.idol2, M.demon2].map((m, i) => {
+  const g = new THREE.Group(), k = i ? .88 : 1;
+  g.visible = !i; bossHead.add(g);
+  part(g, new THREE.CylinderGeometry(.4, .47, 1.1, 20), m, [0, -1.15, -.16], [k, 1, .92 * k], [.12, 0, 0]);
+  part(g, G.ball, m, [0, -1.69, -.22], [.47 * k, .16, .43 * k], [.12, 0, 0]);
+  return g;
+});
+/* точка на поверхности лица, чтобы пряди и узоры лежали по форме головы */
+function onFace(x, y, lift = 0) {
+  const v = y / 1.12, k = Math.max(0, -v), u = x / .95 / (.8 * (1 + .1 * Math.sin(k * Math.PI) - .16 * k * k));
+  return Math.sqrt(Math.max(.02, 1 - u * u - v * v)) * .9 * (1 + .1 * k) + lift;
+}
+/* прядь вдоль кривой, к концу сужается */
+function strand(h, m, points, r, N = 18) {
+  const c = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), R = 8;
+  const g = new THREE.TubeGeometry(c, N, r, R), p = g.attributes.position;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, q = c.getPointAt(t), k = Math.min(1, .45 + t * 2.6) * Math.min(1, .06 + (1 - t) * 2.6);
+    for (let j = 0; j <= R; j++) {
+      const n = i * (R + 1) + j;
+      p.setXYZ(n, q.x + (p.getX(n) - q.x) * k, q.y + (p.getY(n) - q.y) * k, q.z + (p.getZ(n) - q.z) * k);
+    }
+  }
+  g.computeVertexNormals();
+  part(h, g, m, [0, 0, 0], [1, 1, 1]);
+}
+/* флоу: лоб открыт, волосы средней длины уложены назад волной, над ушами и у шеи концы отгибаются наружу */
+function flow(h, m, {hat = false, loose = true} = {}) {
+  const top = y => hat ? Math.min(y, .88) : y;
+  part(h, G.ball, m, [0, .3, -.2], [.88, hat ? .72 : .96, .95]);
+  part(h, G.ball, m, [0, -.2, -.5], [.74, .72, .5]);
+  for (let i = 0; i < 9; i++) {
+    const u = -.64 + i * .16, y = .8 - .6 * u * u, z = onFace(u, y, -.06);
+    strand(h, m, [
+      [u, top(y), z], [u * 1.1, top(y + .26), z - .1], [u * 1.25, top(1.3 - .9 * u * u), -.15],
+      [u * 1.32, top(1 - .65 * u * u), -.84], [u * 1.25, .2, -1.08], [u * 1.2, -.4, -.98], [u * 1.45, -.8, -.86]
+    ], .2);
+  }
+  /* волна от пробора: вверх, в стороны и назад над ушами */
+  for (const s of [-1, 1]) [
+    [.5, .46, 1.24, .6, .8, .3, .17], [.62, .36, 1.14, .74, .66, .16, .16], [.7, .24, 1.02, .8, .5, .02, .14]
+  ].forEach(([z0, x1, y1, x2, y2, y3, r]) => strand(h, m, [
+    [.1 + s * .03, top(1.02), z0], [.06 + s * x1 * .62, top(y1), z0 + .12], [.03 + s * x2 * .92, top(y2 + .1), .6],
+    [s * .9, y2 - .22, .34], [s * .97, y3, .02], [s * 1.08, y3 - .16, -.24]
+  ], r));
+  for (const s of [-1, 1]) {
+    [[.56, .5, .13], [.42, .5, .13], [.27, .46, .11]].forEach(([y, z, r], i) => strand(h, m, [
+      [s * .7, top(y), z], [s * .87, y + .05, z - .28], [s * .95, y - .16, -.2], [s * .9, y - .56 - i * .08, -.32], [s * (1.13 + i * .05), y - .86 - i * .1, -.24]
+    ], r + .03));
+    strand(h, m, [[s * .55, .1, -.75], [s * .68, -.35, -.72], [s * .62, -.72, -.58], [s * .9, -.98, -.46]], .17);
+    strand(h, m, [[s * .22, 0, -.95], [s * .28, -.5, -.88], [s * .3, -.86, -.72], [s * .46, -1.1, -.62]], .17);
+  }
+  /* пара прядей выбилась на лоб */
+  if (loose) {
+    strand(h, m, [[.14, top(.84), .56], [.24, top(.9), .74], [.42, .68, .8], [.55, .36, .77]], .055);
+    strand(h, m, [[.06, top(.84), .56], [-.04, top(.88), .74], [-.2, .7, .82], [-.32, .47, .84]], .045);
+  }
+}
+function handsome(h, c) {
+  part(h, G.head, c.skin, [0, 0, 0], [.95, 1, 1]);
+  flow(h, c.hair, {hat: c.slit});
+  for (const s of [-1, 1]) {
+    part(h, G.ball, c.skin, [s * .81, -.06, .02], [.07, .19, .13], [0, 0, -s * .12]);
+    part(h, G.ball, c.brow, [s * .3, .235, .85], [.185, .03, .05], [0, s * .3, s * c.tilt]);
+    part(h, G.ball, M.white, [s * .3, .05, .81], [.155, .078, .06], [0, s * .3, s * .1]);
+    part(h, G.ball, c.iris, [s * .29, .052, .853], [.068, .074, .035]);
+    part(h, G.ball, M.black, [s * .29, .052, .878], c.slit ? [.013, .066, .016] : [.034, .04, .016]);
+    part(h, G.ball, M.white, [s * .29 + .025, .082, .892], [.016, .016, .008]);
+    part(h, G.ball, M.black, [s * .315, .125, .838], [.18, .022, .05], [0, s * .3, s * .17]);
+    part(h, G.ball, c.skin, [s * .065, -.28, .93], [.045, .036, .06]);
+  }
+  part(h, G.ball, c.skin, [0, -.07, .9], [.052, .27, .09], [-.12, 0, 0]);
+  part(h, G.ball, c.skin, [0, -.255, .97], [.066, .058, .08]);
+  part(h, G.ball, c.lips, [0, -.535, .84], [.15, .034, .06]);
+  part(h, G.ball, c.lips, [0, -.6, .83], [.125, .05, .068]);
+  part(h, G.ball, M.black, [0, -.565, .886], [.125, .007, .018]);
+}
+handsome(forms[1], {skin: M.idol, hair: M.silver, brow: M.hair, iris: M.blue, lips: M.idolLips, tilt: -.02});
+{
+  /* серьги и звёздочка у глаза */
+  const h = forms[1];
+  for (const s of [-1, 1]) part(h, new THREE.TorusGeometry(.09, .022, 8, 16), M.bead, [s * .86, -.33, .06], [1, 1, 1], [0, Math.PI / 2, 0]);
+  part(h, G.rock, M.bead, [-.5, -.12, onFace(-.5, -.12, .01)], [.035, .035, .02]);
+  part(h, G.rock, M.bead, [-.42, -.17, onFace(-.42, -.17, .01)], [.022, .022, .015]);
+}
+handsome(forms[2], {skin: M.demon, hair: M.raven, brow: M.raven, iris: M.eye, lips: M.demonLips, tilt: .22, slit: true});
+{
+  /* чёрная шляпа кат с бусами, узоры на коже, клыки */
+  const h = forms[2];
+  part(h, new THREE.CylinderGeometry(1.7, 1.7, .05, 40), M.gat, [0, .98, -.05], [1, 1, 1], [-.1, 0, 0]);
+  part(h, new THREE.CylinderGeometry(.6, .7, .85, 28), M.gat, [0, 1.4, -.1], [1, 1, 1], [-.1, 0, 0]);
+  part(h, new THREE.CylinderGeometry(.71, .72, .09, 28), M.mark, [0, 1.05, -.06], [1, 1, 1], [-.1, 0, 0]);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 11; i++) part(h, G.ball, i % 3 ? M.gat : M.bead, [s * (.98 - i * .018), .86 - i * .19, .3], [.05, .07, .05]);
+    part(h, G.beak, M.white, [s * .085, -.605, .9], [.022, .09, .022], [Math.PI, 0, 0]);
+  }
+  for (const line of [
+    [[.7, .1], [.52, -.08], [.6, -.2], [.4, -.36], [.47, -.5], [.3, -.7]],
+    [[.6, -.2], [.68, -.36], [.58, -.5]],
+    [[-.7, -.02], [-.54, -.16], [-.61, -.3], [-.43, -.46], [-.46, -.62]],
+    [[-.54, -.16], [-.4, -.22], [-.34, -.32]]
+  ]) {
+    const c = new THREE.CatmullRomCurve3(line.map(([x, y]) => new THREE.Vector3(x, y, onFace(x, y, .008))), false, 'catmullrom', .1);
+    part(h, new THREE.TubeGeometry(c, 40, .024, 6), M.mark, [0, 0, 0], [1, 1, 1]);
+  }
+  for (const x of [-.22, .04, .24]) part(h, G.ball, M.mark, [x, -1.42 + x * .3, .24], [.028, .24, .03], [.1, 0, x * 2]);
+}
+{
+  const h = forms[0];
+  part(h, G.head, M.skin, [0, 0, 0], [1, 1, 1]);
+  flow(h, M.hair, {loose: false});
+  for (const s of [-1, 1]) {
+
+    part(h, G.ball, M.skin, [s * .83, -.05, -.05], [.1, .22, .15], [0, 0, -s * .12]);
+    /* прямые густые брови, спокойный взгляд */
+    part(h, G.ball, M.hair, [s * .31, .24, .84], [.215, .048, .06], [0, s * .3, s * .09]);
+    part(h, G.ball, M.white, [s * .31, .06, .81], [.145, .05, .055], [0, s * .3, 0]);
+    part(h, G.ball, M.iris, [s * .3, .06, .85], [.058, .054, .032]);
+    part(h, G.ball, M.white, [s * .3 + .02, .078, .879], [.012, .012, .008]);
+    part(h, G.ball, M.hair, [s * .31, .102, .84], [.165, .02, .045], [0, s * .3, -s * .06]);
+    part(h, G.ball, M.skin, [s * .09, -.29, .92], [.066, .05, .08]);
+  }
+  part(h, G.ball, M.skin, [0, -.06, .9], [.085, .3, .11], [-.12, 0, 0]);
+  part(h, G.ball, M.skin, [0, -.25, .97], [.1, .085, .1]);
+  part(h, G.ball, M.lips, [0, -.55, .83], [.19, .034, .06]);
+  part(h, G.ball, M.lips, [0, -.615, .82], [.155, .046, .065]);
+  part(h, G.ball, M.black, [0, -.578, .872], [.165, .008, .02]);
+}
+forms.forEach(bake);
+const blush = [-1, 1].map(s => part(bossHead, G.heart, M.blush, [s * .47, -.22, .78], [.13, .13, .1], [0, s * .5, 0]));
+
+/* ---------- Препятствия и рыба ---------- */
+const make = {
+  post(g) {
+    part(g, G.cyl, M.wood, [0, .75, 0], [.13, 1.5, .13]);
+    part(g, G.ball, M.snow, [0, 1.52, 0], [.2, .11, .2]);
+  },
+  /* внутри сразу три вида: розовое, красное и горящее */
+  heart(g) {
+    for (let i = 0; i < 3; i++) {
+      const v = new THREE.Group();
+      g.add(v);
+      part(v, G.heart, i ? M.heart : M.pink, [0, 0, 0], i ? [.62, .62, .62] : [.54, .54, .7]);
+      if (i < 2) continue;
+      for (let k = 0; k < 7; k++) {
+        const x = (k - 3) * .2, tall = 1.25 - Math.abs(x) * .7;
+        part(v, G.cone, M.fire1, [x * .82, .3 + tall * .3 - Math.abs(x) * .25, -.22], [.25, tall, .16], [0, 0, -x * .55]);
+        if (k % 2) part(v, G.cone, M.fire2, [x * .8, .34 + tall * .18, -.12], [.16, tall * .7, .1], [0, 0, -x * .45]);
+      }
+    }
+  },
+  gold(g) {
+    part(g, G.heart, M.gold, [0, 0, 0], [.72, .72, .72]);
+    part(g, new THREE.TorusGeometry(1.02, .05, 8, 32), M.white, [0, .02, 0], [1, 1, 1]);
+  },
+  /* лечит, поэтому не похоже на сердца босса: белый плюс и кольцо на снегу */
+  life(g) {
+    part(g, G.heart, M.heart, [0, 1.05, 0], [.7, .7, .7]);
+    part(g, G.box, M.white, [0, 1.1, 0], [.56, .17, .42]);
+    part(g, G.box, M.white, [0, 1.1, 0], [.17, .56, .42]);
+    part(g, new THREE.TorusGeometry(.95, .07, 8, 28), M.lampWhite, [0, .08, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+  },
+  tree(g) {
+    part(g, G.cyl, M.trunk, [0, .4, 0], [.2, .8, .2]);
+    [[1.25, 1.5, 1.4], [1, 1.35, 2.25], [.68, 1.2, 3.05]].forEach(([r, h, y], i) => {
+      part(g, G.cone, i % 2 ? M.pine2 : M.pine, [0, y, 0], [r, h, r]);
+      part(g, G.cone, M.snow, [0, y + h * .27, 0], [r * .52, h * .5, r * .52]);
+    });
+  },
+  rock(g) {
+    part(g, G.rock, M.rock, [0, .4, 0], [.95, .75, .8], [.3, rnd(0, 6), .2]);
+    part(g, G.rock, M.snow, [0, .9, 0], [.6, .27, .5], [0, rnd(0, 6), 0]);
+  },
+  log(g) {
+    part(g, G.cyl, M.wood, [0, .42, 0], [.42, 3, .42], [0, 0, Math.PI / 2]);
+    for (const s of [-1, 1]) part(g, G.cyl, M.ring, [s * 1.51, .42, 0], [.33, .04, .33], [0, 0, Math.PI / 2]);
+    part(g, G.ball, M.snow, [.2, .8, 0], [1, .15, .34]);
+  },
+  snowman(g) {
+    part(g, G.ball, M.white, [0, .7, 0], [.85, .8, .85]);
+    part(g, G.ball, M.white, [0, 1.75, 0], [.6, .57, .6]);
+    part(g, G.ball, M.white, [0, 2.55, 0], [.42, .4, .42]);
+    part(g, G.beak, M.orange, [0, 2.55, .6], [.09, .5, .09], [Math.PI / 2, 0, 0]);
+    for (const s of [-1, 1]) part(g, G.ball, M.black, [s * .15, 2.68, .37], [.05, .05, .05]);
+    part(g, G.cyl, M.navy, [0, 2.92, 0], [.5, .06, .5]);
+    part(g, G.cyl, M.navy, [0, 3.2, 0], [.32, .55, .32]);
+  },
+  ramp(g) {
+    part(g, G.box, M.ramp, [0, .42, 0], [2.3, .16, 2.8], [.33, 0, 0]);
+    for (const s of [-1, 1]) part(g, G.box, M.red, [s * 1.1, .5, 0], [.12, .2, 2.8], [.33, 0, 0]);
+  },
+  fish(g) {
+    part(g, G.ball, M.fish, [0, 0, 0], [.48, .3, .16]);
+    part(g, G.beak, M.fish, [.56, 0, 0], [.27, .36, .1], [0, 0, Math.PI / 2]);
+    part(g, G.ball, M.black, [-.27, .07, .13], [.05, .05, .05]);
+  }
+};
+/* ---------- История пары за забором ---------- */
+const tint = {}, col = c => tint[c] = tint[c] || mat(c);
+const glass = (c, opacity) => new THREE.MeshLambertMaterial({color: lin(c), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide});
+const X = {
+  veil: glass('#ffffff', .6), dome: glass('#fff0dc', .34), flute: glass('#ffe9a8', .75),
+  lamp: new THREE.MeshBasicMaterial({color: lin('#ffe2a0')}),
+  glow: new THREE.MeshBasicMaterial({color: lin('#ffb052'), transparent: true, opacity: .5, depthWrite: false})
+};
+Object.assign(G, {
+  dot: new THREE.SphereGeometry(1, 12, 9),
+  smile: new THREE.TorusGeometry(.062, .014, 6, 12, Math.PI),
+  round: new THREE.CylinderGeometry(1, 1, 1, 24),
+  half: new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+  pyr: new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4).toNonIndexed(),
+  roof: (() => {
+    const s = new THREE.Shape();
+    s.moveTo(-1, 0); s.lineTo(1, 0); s.lineTo(0, 1); s.closePath();
+    return new THREE.ExtrudeGeometry(s, {depth: 1, bevelEnabled: false}).translate(0, 0, -.5);
+  })()
+});
+G.pyr.computeVertexNormals();
+
+function limb(g, m, a, b, r, r2 = r) {
+  const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), len = d.length();
+  const o = part(g, new THREE.CylinderGeometry(r2, r, len, 9), m, a.map((v, i) => (v + b[i]) / 2), [1, 1, 1]);
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  part(g, G.dot, m, a, [r, r, r]); part(g, G.dot, m, b, [r2, r2, r2]);
+}
+function sub(g, x, y, z, yaw = 0, k = 1) {
+  const o = new THREE.Group();
+  o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(k);
+  g.add(o);
+  return o;
+}
+/* Человечек лицом к +z. Поза задаётся точками суставов, 0 — левая сторона, 1 — правая */
+const STAND = {
+  hip: [0, .92, 0], chest: [0, 1.34, 0], knees: [[-.11, .5, .03], [.11, .5, .03]], feet: [[-.11, .07, 0], [.11, .07, 0]],
+  elbows: [[-.31, 1.08, -.02], [.31, 1.08, -.02]], hands: [[-.33, .84, .06], [.33, .84, .06]], look: [0, 0, 0], shoes: '#2a2030'
+};
+function human(g, opts) {
+  const o = {...STAND, ...opts}, skin = col(o.skin || (o.girl ? '#f0c3a0' : '#dba57c')), top = col(o.top), legs = o.girl ? skin : col(o.legs);
+  const [cx, cy, cz] = o.chest;
+  limb(g, top, o.hip, o.chest, o.girl ? .13 : .17, o.girl ? .15 : .19);
+  if (o.girl) {
+    const hem = o.hem === undefined ? .42 : o.hem, tall = o.hip[1] + .14 - hem;
+    part(g, new THREE.CylinderGeometry(.14, o.flare || .42, tall, 18), top, [o.hip[0], hem + tall / 2, o.hip[2] + (o.skirtZ || 0)], [1, 1, 1], [o.skirtTilt || 0, 0, 0]);
+    if (o.trim) part(g, G.round, col(o.trim), [o.hip[0], o.hip[1] + .12, o.hip[2]], [.155, .06, .155]);
+  }
+  for (const i of [0, 1]) {
+    const s = i ? 1 : -1, sh = [cx + s * (o.girl ? .16 : .21), cy + .03, cz], [fx, fy, fz] = o.feet[i];
+    limb(g, legs, [o.hip[0] + s * .09, o.hip[1], o.hip[2]], o.knees[i], .1, .08);
+    limb(g, legs, o.knees[i], o.feet[i], .08, .06);
+    part(g, G.dot, col(o.shoes), [fx, fy, fz + .06], [.085, .07, .15]);
+    limb(g, top, sh, o.elbows[i], .08, .07);
+    limb(g, o.bare ? skin : top, o.elbows[i], o.hands[i], .065, .055);
+    part(g, G.dot, skin, o.hands[i], [.075, .075, .075]);
+  }
+  limb(g, skin, o.chest, [cx, cy + .26, cz], .08);
+  const h = sub(g, ...(o.head || [cx, cy + .5, cz + .02])), hair = col(o.girl ? '#5a3020' : '#1d1613');
+  h.rotation.set(...o.look);
+  part(h, G.dot, skin, [0, 0, 0], [.235, .26, .235]);
+  part(h, G.dot, hair, [0, .07, -.055], [.262, .255, .25]);
+  for (const s of [-1, 1]) {
+    part(h, G.dot, M.black, [s * .085, .01, .218], [.026, o.shut ? .008 : .037, .02]);
+    part(h, G.dot, col('#f08a86'), [s * .145, -.065, .176], [.045, .028, .02]);
+    part(h, G.dot, hair, [s * .11 + .02, .2, .13], [.15, .07, .11], [.3, 0, -s * .55]);
+    if (o.girl) part(h, G.dot, hair, [s * .215, -.13, .02], [.065, .3, .11]);
+    else {
+      /* тоже флоу: зачёс назад и отогнутые концы у шеи */
+      part(h, G.dot, hair, [s * .1, .27, -.02], [.13, .08, .22], [-.25, 0, -s * .3]);
+      part(h, G.dot, hair, [s * .235, .02, -.05], [.05, .17, .14], [.5, 0, 0]);
+      part(h, G.dot, hair, [s * .24, -.17, -.1], [.045, .12, .08], [0, 0, s * .55]);
+    }
+  }
+  part(h, G.smile, col('#a02a3a'), [0, -.075, .216], [1, 1, 1], [-.3, 0, Math.PI]);
+  if (o.girl) part(h, G.dot, hair, [0, -.2, -.17], [.23, .42, .12]);
+  if (o.veil) {
+    part(h, G.dot, X.veil, [0, -.3, -.26], [.38, .72, .12], [.12, 0, 0]);
+    for (let i = 0; i < 7; i++) part(h, G.rock, M.white, [Math.sin((i - 3) * .42) * .25, .22, Math.cos((i - 3) * .42) * .17 - .04], [.045, .045, .045]);
+  }
+  if (o.hat) {
+    part(h, G.round, col(o.hat), [0, .17, -.02], [.42, .03, .42], [-.12, 0, 0]);
+    part(h, G.half, col(o.hat), [0, .18, -.03], [.25, .24, .25], [-.12, 0, 0]);
+    part(h, G.round, col('#8a3b2c'), [0, .21, -.03], [.255, .05, .255], [-.12, 0, 0]);
+  }
+  return h;
+}
+/* его рука на её плече, её рука у него на груди */
+const HUG_HIM = {elbows: [[-.31, 1.08, -.02], [.42, 1.2, -.2]], hands: [[-.3, .84, .1], [.68, 1.24, -.02]], look: [0, .15, -.2]};
+const HUG_HER = {elbows: [[-.22, 1.04, .2], [.28, 1.08, .02]], hands: [[-.4, 1.14, .25], [.26, .86, .12]], look: [0, -.15, .26]};
+const patch = (g, c, rx, rz, z = 0) => part(g, G.round, col(c), [0, .02, z], [rx, .02, rz]);
+
+const STORIES = [
+  function proposal(g) {
+    part(g, G.heart, col('#ff9db4'), [0, .02, .35], [1.7, 1.5, .12], [-Math.PI / 2, 0, 0]);
+    const he = sub(g, -.72, 0, .2, 1.15), she = sub(g, .55, 0, .1, -1.05);
+    human(he, {top: '#23305c', legs: '#1d2238', hip: [0, .52, 0], chest: [0, .96, .05], look: [-.28, 0, 0],
+      knees: [[-.12, .09, .06], [.13, .52, .4]], feet: [[-.12, .09, -.42], [.13, .07, .42]],
+      elbows: [[-.27, .8, .22], [.27, .8, .22]], hands: [[-.07, 1.02, .52], [.07, 1.02, .52]]});
+    part(he, G.box, col('#a3142e'), [0, 1.09, .58], [.2, .1, .18]);
+    part(he, G.box, col('#a3142e'), [0, 1.2, .49], [.2, .17, .04], [-.25, 0, 0]);
+    part(he, new THREE.TorusGeometry(.07, .018, 8, 18), M.gold, [0, 1.21, .6], [1, 1, 1]);
+    part(he, G.rock, M.lampWhite, [0, 1.3, .6], [.045, .045, .045]);
+    human(she, {girl: true, bare: true, top: '#ff86ad', trim: '#ffffff', shoes: '#ffffff', hem: .5, flare: .52, look: [.22, 0, 0],
+      elbows: [[-.29, 1.18, .16], [.29, 1.18, .16]], hands: [[-.13, 1.62, .22], [.13, 1.62, .22]]});
+    part(she, G.round, M.white, [0, .52, 0], [.525, .05, .525]);
+    /* букет: сотня роз по спирали на полусфере */
+    const b = sub(g, -1.62, 0, .55);
+    part(b, new THREE.CylinderGeometry(.62, .2, .72, 16), col('#f7d9e2'), [0, .36, 0], [1, 1, 1]);
+    part(b, G.round, col('#c9a24a'), [0, .3, 0], [.4, .07, .4]);
+    part(b, G.half, col('#2f7a4a'), [0, .7, 0], [.66, .42, .66]);
+    for (let i = 0; i < 101; i++) {
+      const up = 1 - i / 101 * .98, r = Math.sqrt(1 - up * up), a = i * 2.39996;
+      part(b, G.rock, col(['#d5122f', '#e8374a', '#b50d28'][i % 3]), [Math.cos(a) * r * .7, .72 + up * .52, Math.sin(a) * r * .7], [.088, .08, .088], [i, i * 2, 0]);
+    }
+    /* стол с шампанским */
+    const t = sub(g, 1.6, 0, -.1);
+    part(t, G.round, M.white, [0, .8, 0], [.52, .05, .52]);
+    part(t, new THREE.CylinderGeometry(.5, .56, .5, 20), col('#ffe3ea'), [0, .54, 0], [1, 1, 1]);
+    part(t, G.round, M.wood, [0, .2, 0], [.07, .4, .07]);
+    limb(t, col('#1f5a3a'), [-.15, .88, 0], [-.15, 1.16, 0], .09);
+    limb(t, col('#1f5a3a'), [-.15, 1.2, 0], [-.15, 1.36, 0], .035);
+    part(t, G.round, M.gold, [-.15, 1.38, 0], [.045, .13, .045]);
+    part(t, G.round, M.white, [-.15, 1.0, 0], [.094, .12, .094]);
+    for (const x of [.1, .28]) {
+      part(t, G.round, M.white, [x, .84, .08], [.06, .015, .06]);
+      part(t, G.round, M.white, [x, .92, .08], [.012, .16, .012]);
+      part(t, G.round, X.flute, [x, 1.1, .08], [.05, .22, .05]);
+    }
+    /* шарики */
+    const cs = ['#ff5f86', '#ffffff', '#e8374a', '#ffc4d6', '#ffd36b'];
+    for (let i = 0; i < 9; i++) {
+      const x = 1.5 + Math.sin(i * 2.4) * .62, y = 2.5 + (i % 4) * .36, z = -.7 + Math.cos(i * 2.4) * .35;
+      if (i % 3 === 2) part(g, G.heart, col(cs[i % 5]), [x, y, z], [.27, .27, .4]);
+      else part(g, G.dot, col(cs[i % 5]), [x, y, z], [.24, .29, .24]);
+      limb(g, M.white, [1.5, .75, -.6], [x, y - .27, z], .008);
+    }
+  },
+  function glamping(g) {
+    part(g, G.round, col('#9a6240'), [0, .15, -1.3], [2.35, .3, 2.35]);
+    part(g, G.round, col('#b97a50'), [0, .31, -1.3], [2.3, .03, 2.3]);
+    const d = sub(g, 0, .32, -1.75);
+    part(d, G.half, X.dome, [0, 0, 0], [1.85, 1.95, 1.7]);
+    for (let i = 0; i < 4; i++) part(d, new THREE.TorusGeometry(1, .017, 6, 30, Math.PI), M.white, [0, 0, 0], [1.86, 1.96, 1.72], [0, i * Math.PI / 4, 0]);
+    part(d, new THREE.TorusGeometry(1, .02, 6, 40), M.white, [0, .95, 0], [1.62, 1.5, 1], [Math.PI / 2, 0, 0]);
+    part(d, new THREE.TorusGeometry(.74, .05, 8, 24, Math.PI), M.white, [0, .55, 1.6], [1, 1.1, 1]);
+    for (const s of [-1, 1]) part(d, G.round, M.white, [s * .74, .28, 1.6], [.05, .56, .05]);
+    part(d, G.dot, X.glow, [0, .8, -.1], [1.35, 1.05, 1.15]);
+    part(d, G.dot, X.lamp, [0, 1.3, 0], [.2, .2, .2]);
+    part(d, G.box, M.white, [0, .22, -.75], [1.5, .34, .85]);
+    part(d, G.box, col('#c65a4a'), [0, .4, -.62], [1.54, .08, .6]);
+    for (const s of [-1, 1]) part(d, G.dot, M.white, [s * .38, .47, -1.02], [.28, .12, .17]);
+    /* гирлянда над входом */
+    for (const s of [-1, 1]) limb(g, M.wood, [s * 1.75, .3, .6], [s * 1.75, 2.3, .6], .04);
+    for (let i = 0; i < 13; i++) part(g, G.dot, X.lamp, [(i - 6) * .29, 2.28 - .32 * (1 - ((i - 6) / 6) ** 2), .6], [.055, .07, .055]);
+    const sit = {hip: [0, .5, 0], chest: [0, .93, -.02], knees: [[-.1, .52, .42], [.1, .52, .42]], feet: [[-.1, .07, .5], [.1, .07, .5]]};
+    const low = a => a.map(p => [p[0], p[1] - .41, p[2]]);
+    human(sub(g, -.25, 0, .62), {...sit, top: '#4f7a5a', legs: '#33405e', elbows: low(HUG_HIM.elbows), hands: [[-.15, .6, .35], [.66, .84, 0]], look: HUG_HIM.look});
+    const she = sub(g, .25, 0, .62);
+    part(she, new THREE.CylinderGeometry(.16, .27, .5, 16), col('#b98adf'), [0, .52, .24], [1, 1, .62], [-Math.PI / 2, 0, 0]);
+    human(she, {...sit, girl: true, top: '#b98adf', shoes: '#c65a4a', hem: .42, flare: .2, elbows: low(HUG_HER.elbows), hands: [[-.36, .74, .24], [.12, .6, .36]], look: HUG_HER.look});
+    /* костёр */
+    const f = sub(g, 1.35, 0, 1.35);
+    for (let i = 0; i < 4; i++) part(f, G.cyl, M.wood, [0, .1, 0], [.07, .75, .07], [Math.PI / 2, 0, i * .8]);
+    part(f, G.cone, M.fire1, [0, .42, 0], [.24, .75, .24]);
+    part(f, G.cone, M.fire2, [-.03, .3, .14], [.13, .46, .13]);
+  },
+  function wedding(g) {
+    part(g, G.round, col('#ffdfe8'), [0, .03, 0], [2.1, .05, 1.2]);
+    /* цветочная арка */
+    for (let i = 0; i <= 30; i++) {
+      const a = Math.PI * i / 30;
+      part(g, G.rock, col(['#ffffff', '#ffb3c8', '#ff86a6', '#5f9a68'][i % 4]), [Math.cos(a) * 1.25 - .35, .9 + Math.sin(a) * 1.75, -.7], [.17, .17, .17], [i, i, 0]);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) part(g, G.rock, col(i % 2 ? '#ffffff' : '#ffb3c8'), [s * 1.25 - .35, .1 + i * .19, -.7], [.16, .16, .16], [i, 0, i]);
+    const he = sub(g, -.62, 0, 0, Math.PI / 2), she = sub(g, -.08, 0, 0, -Math.PI / 2);
+    human(he, {top: '#1a1a26', legs: '#1a1a26', shut: true, head: [0, 1.85, .07], look: [.12, 0, .14],
+      elbows: [[-.32, 1.14, .24], [.32, 1.14, .24]], hands: [[-.17, 1.12, .52], [.17, 1.12, .52]]});
+    part(he, G.dot, M.white, [0, 1.3, .13], [.09, .2, .08]);
+    part(he, G.box, col('#a3142e'), [0, 1.47, .19], [.14, .05, .04]);
+    human(she, {girl: true, bare: true, top: '#ffffff', veil: true, shut: true, hem: .04, flare: .68, head: [0, 1.8, .07], look: [-.1, 0, .14],
+      elbows: [[-.3, 1.3, .22], [.3, 1.12, .12]], hands: [[-.2, 1.42, .5], [.42, 1.0, .2]]});
+    /* белый букетик, на стороне зрителя */
+    const b = sub(she, .5, 1.06, .2);
+    limb(b, col('#4f8a58'), [0, -.22, 0], [0, 0, 0], .035);
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .045 * Math.sqrt(i); part(b, G.rock, i % 5 === 4 ? col('#7fb287') : M.white, [Math.cos(a) * r, .1 - r * .4, Math.sin(a) * r], [.075, .075, .075], [i, i, 0]); }
+    /* торт в четыре этажа */
+    const c = sub(g, 1.42, 0, .1);
+    part(c, G.round, M.white, [0, .3, 0], [.82, .6, .82]);
+    part(c, G.round, col('#ffc4d6'), [0, .57, 0], [.84, .06, .84]);
+    [[.66, .46], [.5, .42], [.35, .38], [.21, .34]].reduce((y, [r, h], k) => {
+      part(c, G.round, k % 2 ? col('#ffd9e4') : col('#fffaf5'), [0, y + h / 2, 0], [r, h, r]);
+      const n = Math.round(r * 26);
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; part(c, G.dot, k % 2 ? M.white : col('#ff86a6'), [Math.cos(a) * r, y + .03, Math.sin(a) * r], [.05, .05, .05]); }
+      for (let i = 0; i < 3; i++) { const a = 1.1 + i * .45 + k; part(c, G.rock, col('#d5122f'), [Math.cos(a) * r * .95, y + h, Math.sin(a) * r * .95], [.07, .07, .07]); }
+      return y + h;
+    }, .6);
+    part(c, G.heart, col('#e8374a'), [0, 2.4, 0], [.18, .18, .3]);
+  },
+  function egypt(g) {
+    patch(g, '#ecc27a', 3.4, 4.6, -2.6);
+    for (const [x, z, r, h] of [[.9, -4.6, 2.9, 3.7], [-1.9, -4, 1.7, 2.3], [2.9, -2.6, 1.1, 1.4]]) {
+      part(g, G.pyr, col('#dba552'), [x, h / 2, z], [r, h, r]);
+      part(g, G.pyr, col('#f5dfae'), [x, h * .905, z], [r * .2, h * .2, r * .2]);
+    }
+    const walk = {knees: [[-.11, .52, .18], [.11, .5, -.04]], feet: [[-.11, .07, .24], [.11, .1, -.3]]};
+    human(sub(g, -.5, 0, .55, .15), {...walk, bare: true, top: '#ffffff', legs: '#b58c5a', shoes: '#7a4a2a', hat: '#e8d3a0', hands: [[-.36, .86, .16], [.38, .84, .1]], look: [0, .45, 0]});
+    human(sub(g, .28, 0, .55, -.15), {...walk, girl: true, bare: true, top: '#ffd23f', trim: '#ffffff', shoes: '#c65a4a', hem: .46, flare: .48, hat: '#f7e6bd', hands: [[-.38, .84, .1], [.36, .92, .16]], look: [0, -.45, 0]});
+    /* верблюд */
+    const c = sub(g, 1.55, 0, -.25, -.9), fur = col('#c98f4e');
+    part(c, G.dot, fur, [0, 1.12, 0], [.36, .36, .68]);
+    part(c, G.dot, fur, [0, 1.5, -.05], [.23, .32, .27]);
+    part(c, G.box, col('#c0304a'), [0, 1.4, -.05], [.52, .1, .5]);
+    limb(c, fur, [0, 1.12, .6], [0, 1.2, .9], .15, .12); limb(c, fur, [0, 1.2, .9], [0, 1.78, 1.02], .12, .1);
+    part(c, G.dot, fur, [0, 1.86, 1.16], [.13, .14, .25]);
+    for (const s of [-1, 1]) {
+      part(c, G.dot, M.black, [s * .11, 1.92, 1.2], [.025, .035, .035]);
+      part(c, G.dot, fur, [s * .11, 2.0, 1.02], [.035, .08, .035]);
+      for (const z of [-.42, .42]) limb(c, fur, [s * .2, 1, z], [s * .2, .08, z], .09, .06);
+    }
+    /* пальма */
+    limb(g, col('#8a5a34'), [-1.75, 0, -.5], [-1.6, 1.3, -.5], .12, .1); limb(g, col('#8a5a34'), [-1.6, 1.3, -.5], [-1.65, 2.5, -.5], .1, .08);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; part(g, G.dot, col(i % 2 ? '#3f9a52' : '#2f7f45'), [-1.65 + Math.cos(a) * .52, 2.5, -.5 + Math.sin(a) * .52], [.62, .05, .16], [0, -a, -.35]); }
+  },
+  function istanbul(g) {
+    patch(g, '#c9bfc4', 3.2, 4.4, -2.4);
+    /* Айя-София: большой купол, полукупола и четыре минарета */
+    const m = sub(g, .35, 0, -3.6), wall = col('#e08f7c'), stone = col('#f0d9c4'), lead = col('#6f7f9c');
+    part(m, G.box, wall, [0, .75, 0], [4, 1.5, 2.4]);
+    part(m, G.box, stone, [0, 1.5, 0], [4.1, .1, 2.5]);
+    part(m, G.box, wall, [0, 1.95, 0], [2.3, .9, 1.9]);
+    part(m, G.round, stone, [0, 2.5, 0], [1.05, .34, 1.05]);
+    part(m, G.half, lead, [0, 2.65, 0], [1.08, .85, 1.08]);
+    limb(m, M.gold, [0, 3.5, 0], [0, 3.78, 0], .03);
+    part(m, new THREE.TorusGeometry(.1, .025, 6, 16, 4.4), M.gold, [0, 3.88, 0], [1, 1, 1], [0, 0, -.65]);
+    for (const s of [-1, 1]) {
+      part(m, G.half, lead, [s * 1.35, 1.55, 0], [.72, .6, .8]);
+      part(m, G.half, lead, [s * .75, 1.55, 1], [.42, .36, .36]);
+      for (const z of [-1.3, 1.35]) {
+        const t = sub(m, s * 2.2, 0, z);
+        part(t, new THREE.CylinderGeometry(.13, .19, 3.5, 12), stone, [0, 1.75, 0], [1, 1, 1]);
+        for (const y of [2.35, 3.1]) part(t, G.round, wall, [0, y, 0], [.24, .1, .24]);
+        part(t, new THREE.ConeGeometry(.18, .85, 12), lead, [0, 3.9, 0], [1, 1, 1]);
+      }
+    }
+    for (let i = 0; i < 9; i++) part(m, G.dot, col('#5a3a4a'), [(i - 4) * .42, .8, 1.2], [.11, .24, .03]);
+    for (let i = 0; i < 7; i++) part(m, G.dot, col('#5a3a4a'), [Math.sin((i - 3) * .42) * 1.05, 2.5, Math.cos((i - 3) * .42) * 1.05], [.07, .11, .05]);
+    part(m, G.box, col('#5a3a4a'), [0, .32, 1.21], [.5, .64, .04]);
+    human(sub(g, -.26, 0, .6), {...HUG_HIM, top: '#8a7355', legs: '#23263a'});
+    human(sub(g, .26, 0, .6), {...HUG_HER, girl: true, top: '#d2333f', trim: '#7a1826', shoes: '#3a2030', hem: .42, flare: .36});
+    /* стамбульский кот */
+    const c = sub(g, -1.15, 0, .85, .5), fur = col('#ee9440');
+    part(c, G.dot, fur, [0, .24, 0], [.17, .24, .2]); part(c, G.dot, fur, [0, .53, .08], [.15, .14, .14]);
+    for (const s of [-1, 1]) { part(c, G.cone, fur, [s * .08, .69, .07], [.05, .12, .05]); part(c, G.dot, M.black, [s * .055, .55, .21], [.018, .028, .015]); }
+    limb(c, fur, [.12, .1, -.15], [.32, .42, -.18], .04);
+  },
+  function home(g) {
+    patch(g, '#8fbf7a', 2.9, 3.4, -1.4);
+    part(g, G.box, col('#e9d3b8'), [0, .03, .5], [.8, .05, 2.2]);
+    const h = sub(g, .15, 0, -2);
+    part(h, G.box, col('#fff1d6'), [0, 1.05, 0], [3, 2.1, 2.1]);
+    part(h, G.roof, col('#c9473f'), [0, 2.08, 0], [1.85, 1.5, 2.55]);
+    part(h, G.roof, col('#fff1d6'), [0, 2.1, .06], [1.5, 1.2, 2.5]);
+    part(h, G.box, col('#a3564a'), [.95, 3.05, -.3], [.32, 1.1, .32]);
+    part(h, G.box, M.white, [0, .72, 1.06], [.8, 1.44, .05]);
+    part(h, G.box, col('#3f7fa8'), [0, .68, 1.09], [.66, 1.34, .05]);
+    part(h, G.dot, M.gold, [.22, .68, 1.14], [.045, .045, .045]);
+    for (const [x, y, w] of [[-.98, 1.15, .62], [.98, 1.15, .62], [0, 2.62, .44]]) {
+      const z = y > 2 ? 1.32 : 1.06;
+      part(h, G.box, M.white, [x, y, z], [w + .14, w + .14, .05]);
+      part(h, G.box, X.lamp, [x, y, z + .03], [w, w, .04]);
+      part(h, G.box, M.white, [x, y, z + .06], [w, .05, .03]); part(h, G.box, M.white, [x, y, z + .06], [.05, w, .03]);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) part(h, G.rock, col(['#ff86a6', '#ffd36b', '#4f9a5c'][i % 3]), [s * .98 + (i - 2.5) * .13, .68, 1.16], [.09, .09, .09], [i, 0, 0]);
+    human(sub(g, -.42, 0, .75), {top: '#3f7fa8', legs: '#33405e', elbows: [[-.31, 1.08, -.02], [.36, 1.06, .16]], hands: [[-.3, .84, .1], [.22, 1.14, .38]], look: [0, .3, -.1]});
+    human(sub(g, .42, 0, .75), {girl: true, bare: true, top: '#ff9a6b', trim: '#ffffff', shoes: '#ffffff', flare: .46, elbows: [[-.32, 1.04, .16], [.28, 1.08, .02]], hands: [[-.22, 1.14, .38], [.3, .86, .12]], look: [0, -.3, .1]});
+    /* большой ключ, который они держат вместе */
+    const k = sub(g, 0, 1.2, 1.22, 0, 1.15);
+    part(k, new THREE.TorusGeometry(.17, .05, 8, 22), M.gold, [-.36, 0, 0], [1, 1, 1]);
+    part(k, G.box, M.gold, [.13, 0, 0], [.64, .085, .085]);
+    for (const x of [.28, .42]) part(k, G.box, M.gold, [x, -.11, 0], [.075, .17, .075]);
+    part(k, G.heart, col('#e8374a'), [-.36, -.32, 0], [.11, .11, .2]);
+    /* коробки с вещами */
+    for (const [x, y, z, s, r] of [[1.45, .26, .5, .52, .2], [1.5, .7, .48, .38, -.2], [1.05, .19, .95, .38, .5]]) {
+      part(g, G.box, col('#c99a63'), [x, y, z], [s, s, s], [0, r, 0]);
+      part(g, G.box, col('#ead2a4'), [x, y, z], [s * .18, s * 1.02, s * 1.02], [0, r, 0]);
+    }
+  }
+];
+STORIES.forEach((f, i) => make['story' + i] = f);
+const CAPTION = ['Выходи за меня!', 'Глэмпинг на двоих', 'Горько!', 'Медовый месяц: Египет', 'Стамбул, Айя-София', 'Ключи от нового дома!'];
+/* [сцена, через сколько метров после начала отрезка]. Отрезок до босса 600 или 900 метров,
+   сцена проезжает за 175, поэтому к бою за забором уже пусто */
+const PLAN = [[[0, 110]], [[1, 130]], [[2, 70], [3, 300], [4, 530]], [[5, 130]]];
+const storySide = i => i % 2 ? 1 : -1;
+/* собирает вложенные группы в одну, чтобы сцену можно было склеить */
+function flatten(g) {
+  g.updateMatrixWorld(true);
+  const all = [];
+  g.traverse(o => o.isMesh && all.push(o));
+  for (const o of all) o.matrixWorld.decompose(o.position, o.quaternion, o.scale);
+  while (g.children.length) g.remove(g.children[0]);
+  for (const o of all) g.add(o);
+}
+
+/* rx — полуширина столкновения, top — высота, которую надо перепрыгнуть */
+const HIT = {tree: [.75, 9, .7], rock: [.95, 1, .7], log: [1.7, .85, .45], snowman: [.85, 9, .7], ramp: [1.3, 0, 1], fish: [1, 0, .9], life: [1, 0, .9], heart: [.55, 1.45, .5], gold: [1.1, 0, .9]};
+const pool = {}, live = [], ready = {};
+function build(type) {
+  if (type === 'rock') { const g = new THREE.Group(); make.rock(g); return bake(g); }
+  if (!ready[type]) {
+    const g = ready[type] = new THREE.Group(), story = type.startsWith('story');
+    make[type](g);
+    if (story) flatten(g);
+    bake(g);
+    if (story) {
+      const love = new THREE.Group();
+      love.name = 'love'; g.add(love); g.scale.setScalar(2.4);
+      for (const [x, y, s] of [[-.35, 2.5, .13], [.1, 2.75, .18], [.5, 2.45, .11]]) part(love, G.heart, M.heart, [x, y, .5], [s, s, s]);
+    }
+  }
+  const o = ready[type].clone();
+  if (type === 'tree') { o.scale.setScalar(rnd(.9, 1.25)); o.rotation.y = rnd(0, 6); }
+  return o;
+}
+function put(type, x, z, y = 0) {
+  let o = (pool[type] = pool[type] || []).pop();
+  if (!o) { o = build(type); o.userData = {type}; }
+  o.position.set(x, y, z);
+  o.visible = true; o.userData.done = false; o.userData.y = y;
+  o.rotation.y = type === 'tree' ? o.rotation.y : 0;
+  scene.add(o); live.push(o);
+  return o;
+}
+function drop(i) {
+  const o = live[i];
+  scene.remove(o); pool[o.userData.type].push(o);
+  live[i] = live[live.length - 1]; live.pop();
+}
+
+/* ---------- Снег ---------- */
+function cloud(n, size, opacity) {
+  const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3).fill(-99);
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const o = new THREE.Points(g, new THREE.PointsMaterial({color: '#ffffff', size, transparent: true, opacity}));
+  o.frustumCulled = false; scene.add(o);
+  return {p, g, n, v: Array.from({length: n}, () => ({x: 0, y: 0, z: 0}))};
+}
+const flakes = cloud(260, .16, .9), spray = cloud(160, .2, .95);
+for (let i = 0; i < flakes.n; i++) flakes.p.set([rnd(-28, 28), rnd(0, 20), rnd(-60, 8)], i * 3);
+let sprayAt = 0;
+function puff(n, power) {
+  for (let k = 0; k < n; k++) {
+    const i = sprayAt = (sprayAt + 1) % spray.n;
+    spray.p.set([hero.position.x + rnd(-.6, .6), hero.position.y + .15, rnd(.2, 1.1)], i * 3);
+    Object.assign(spray.v[i], {x: rnd(-1, 1) * power, y: rnd(.6, 1.3) * power, z: rnd(2, 6)});
+  }
+}
+
+/* ---------- Звук ---------- */
+let ac;
+function beep(f0, f1, t, type = 'sine', vol = .12) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+  o.type = type;
+  o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(f1, n + t);
+  g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + t);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(n + t);
+}
+
+/* ---------- Правила ---------- */
+const FULL = 3, EDGE = 7, LANES = [-6, -4, -2, 0, 2, 4, 6], GAP = 17;
+let best = 0;
+try { best = +localStorage.getItem('penguin-best') || 0; } catch {}
+const S = {mode: 'menu', dist: 0, fish: 0, lives: 3, x: 0, vx: 0, y: 0, vy: 0, safe: 3, next: 0, side: 0, hurt: 0, shake: 0, t: 0, bonus: 0, wins: 0, bossAt: 600, boss: null, story: 0, lifeAt: 0};
+const keys = {l: false, r: false};
+let drag = null, jumpWish = 0, overAt = -1e9;
+const buzz = ms => { try { navigator.vibrate?.(ms); } catch {} };
+const speed = () => S.mode === 'menu' ? 13 : S.mode === 'over' ? 0 : Math.min(25, 16 + S.dist / 300);
+const score = () => Math.floor(S.dist) + S.fish * 25 + S.bonus;
+
+function row(z) {
+  const hard = clamp(S.dist / 3600, 0, 1);
+  /* safe — всегда свободная дорожка, соседние ряды отличаются не больше чем на одну */
+  S.safe = clamp(S.safe + Math.floor(rnd(-1, 2)), 0, 6);
+  const roll = Math.random();
+  if (roll < .13) {
+    put('ramp', LANES[S.safe], z);
+    for (let i = 0; i < 5; i++) put('fish', LANES[S.safe], z - 4 - i * 2.6, 2.6 + Math.sin((i + 1) / 6 * Math.PI) * 1.5);
+  } else if (roll < .6) {
+    for (let i = 0; i < 4; i++) put('fish', LANES[S.safe], z + 3 - i * 2.2, .9);
+  }
+  /* сердечко лежит на свободной дорожке между рядами, только если жизнь потеряна */
+  if (S.lives < FULL && roll >= .13 && S.dist >= S.lifeAt && Math.random() < .5) {
+    put('life', LANES[S.safe], z - 8.5);
+    S.lifeAt = S.dist + 120;
+  }
+  let taken = -9;
+  for (let i = 0; i < 7; i++) {
+    if (i === S.safe || Math.random() > .24 + hard * .16) continue;
+    const r = Math.random(), free = taken < i - 1;
+    taken = i;
+    if (r < .2 && free && Math.abs(i - S.safe) > 1 && i > 0 && i < 6) { put('log', LANES[i], z); i++; }
+    else put(r < .5 ? 'rock' : r < .88 ? 'tree' : 'snowman', LANES[i] + rnd(-.25, .25), z + rnd(-1, 1));
+  }
+}
+const chapter = () => PLAN[Math.min(3, S.wins)];
+const since = () => S.dist - (S.wins ? S.bossAt - 900 : 0);
+function storyStep() {
+  const next = chapter()[S.story];
+  if (!next || S.boss || since() < next[1]) return;
+  S.story++;
+  if (since() > next[1] + 30) return;
+  const s = storySide(next[0]), o = put('story' + next[0], s * 14.2, -150);
+  o.rotation.y = -s * .42;
+  o.userData.told = false;
+}
+/* рядом со сценой ёлки не растут, чтобы её не закрывать */
+const quiet = s => S.mode === 'play' && chapter().some(([i, at]) => storySide(i) === s && since() > at - 8 && since() < at + 42);
+/* ---------- Бой с боссом ---------- */
+const BOSS_Z = -18;
+function throwHeart(type, tx) {
+  const b = S.boss, o = put(type, boss.position.x, BOSS_Z + 2.5, 4);
+  const vz = 13 + Math.min(3, S.wins);
+  Object.assign(o.userData, {vz, vx: (clamp(tx, -EDGE, EDGE) - o.position.x) / ((-BOSS_Z - 2.5) / vz), back: false});
+  if (type === 'heart') o.children.forEach((c, i) => c.visible = i === b.form);
+  b.nod = 1;
+}
+function bossStep(dt) {
+  const b = S.boss;
+  b.t += dt; b.hit = Math.max(0, b.hit - dt);
+  b.nod = Math.max(0, b.nod - dt * 3.5);
+  const k = b.phase === 'in' ? 1 - Math.min(1, b.t / 1.3) : b.phase === 'out' ? Math.min(1, b.t / 1.5) : 0;
+  if (b.phase === 'fight') b.x += (Math.sin(b.t * .9) * 4 - b.x) * Math.min(1, dt * 3);
+  /* летит восьмёркой */
+  boss.position.set(b.x, (b.form === 2 ? 4.5 : 5.2) + Math.sin(S.t * 1.8) * .7 * (1 - k) + k * k * 24, BOSS_Z);
+  if (b.phase === 'in' && k === 0) { b.phase = 'fight'; b.t = 0; S.shake = .7; beep(90, 40, .4, 'square', .1); }
+  if (b.phase === 'out' && k === 1) { S.boss = null; boss.visible = false; return; }
+  if (b.phase !== 'fight') return;
+  b.shot -= dt;
+  if (b.shot > 0) return;
+  b.n++;
+  b.shot = Math.max(1.05, 1.3 - S.wins * .08);
+  if (b.n % 3 === 0) throwHeart('gold', S.x + rnd(-2, 2));
+  else if (b.n % 6 === 2) for (const off of [-4, 0, 4]) { if (Math.abs(S.x + off) <= EDGE) throwHeart('heart', S.x + off); }
+  else throwHeart('heart', S.x);
+  beep(520, 340, .12, 'triangle', .07);
+}
+function bossHit() {
+  const b = S.boss;
+  if (!b || b.phase !== 'fight') return;
+  b.hp--; b.hit = 1.1; beep(500, 1400, .25, 'triangle');
+  if (b.hp > 0) { pop('Попал!'); return; }
+  b.phase = 'out'; b.t = 0;
+  S.wins++; S.bonus += 300; S.lives = FULL;
+  S.bossAt = S.dist + 900; S.next = 0; S.story = 0;
+  for (let i = live.length; i--;) if (live[i].userData.type === 'heart' || live[i].userData.type === 'gold') drop(i);
+  for (let i = 0; i < 12; i++) put('fish', Math.sin(i * .6) * 4, -30 - i * 3, .9);
+  pop(['Босс растаял! +300', 'Айдол растаял! +300', 'Демон растаял! +300'][b.form]);
+}
+function pop(text, ms = S.boss ? 2400 : 900) {
+  $('pop').textContent = text; $('pop').style.opacity = 1;
+  clearTimeout(pop.t); pop.t = setTimeout(() => $('pop').style.opacity = 0, ms);
+}
+let shown = '';
+function hud() {
+  if (document.body.dataset.mode !== S.mode) document.body.dataset.mode = S.mode;
+  const now = [score(), S.fish, S.lives, S.boss ? S.boss.hp + 'f' + S.boss.form : -1].join();
+  if (now === shown) return;
+  shown = now;
+  $('score').textContent = score(); $('fish').textContent = S.fish;
+  $('boss').hidden = !S.boss || !S.boss.hp;
+  if (S.boss) $('bossname').textContent = ['Босс', 'Айдол', 'Демон'][S.boss.form];
+  /* \uFE0E: иначе iPhone рисует вместо сердечек эмодзи */
+  if (S.boss) $('bosshp').textContent = '♥\uFE0E'.repeat(S.boss.hp);
+  $('lives').textContent = '♥\uFE0E'.repeat(S.lives);
+  $('lives').setAttribute('aria-label', 'Жизни: ' + S.lives);
+}
+function menu(title, msg, button) {
+  $('title').textContent = title; $('msg').textContent = msg; $('go').textContent = button;
+  save(); shop();
+  $('go').disabled = false; $('menu').hidden = false; $('go').focus({preventScroll: true});
+}
+function start() {
+  /* прыжок в момент аварии не должен сразу запускать новый заезд */
+  if (S.mode === 'over' && performance.now() - overAt < 600) return;
+  try { ac = ac || new (self.AudioContext || self.webkitAudioContext)(); ac.resume().catch(() => {}); } catch {}
+  $('menu').hidden = true; $('go').blur();
+  if (!mine(look)) wear(worn);
+  if (S.mode !== 'pause') {
+    for (let i = live.length; i--;) if (Math.abs(live[i].position.x) < 8 || live[i].userData.type.startsWith('story')) drop(i);
+    Object.assign(S, {dist: 0, fish: 0, lives: FULL, x: 0, vx: 0, y: 0, vy: 0, safe: 3, next: 0, hurt: 0, bonus: 0, wins: 0, bossAt: 600, boss: null, story: 0, lifeAt: 0});
+    boss.visible = false;
+    for (let z = -45; z > -130; z -= GAP) row(z);
+  }
+  S.mode = 'play';
+}
+function pause() {
+  if (S.mode !== 'play') return;
+  S.mode = 'pause';
+  body.visible = true; drag = null; jumpWish = 0;
+  menu('Пауза', 'Пингвин ждёт. Очки сохранятся.', 'Дальше');
+}
+function over() {
+  S.mode = 'over';
+  overAt = performance.now(); drag = null; jumpWish = 0; buzz(200);
+  const s = score(), rec = s > best;
+  if (rec) { best = s; try { localStorage.setItem('penguin-best', s); } catch {} }
+  beep(300, 60, .6, 'sawtooth', .1);
+  menu(rec ? 'Новый рекорд!' : 'Приехали', `Очки: ${s}. Рыба: ${S.fish}. ` + (rec ? 'Так далеко ты ещё не заезжал.' : `Рекорд: ${best}.`), 'Ещё раз');
+}
+
+function step(dt) {
+  const v = speed(), play = S.mode === 'play';
+  S.t += dt;
+  S.hurt = Math.max(0, S.hurt - dt);
+  S.shake = Math.max(0, S.shake - dt * 2.5);
+  jumpWish = Math.max(0, jumpWish - dt);
+  if (play) S.dist += v * dt;
+
+  /* руль */
+  let want = 0;
+  if (play) want = drag ? clamp((drag.x - S.x) * 7, -13, 13) : ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * 12;
+  else if (S.mode === 'menu') want = Math.cos(S.t * .8) * 2;
+  S.vx += (want - S.vx) * Math.min(1, dt * 11);
+  S.x = clamp(S.x + S.vx * dt, -EDGE, EDGE);
+
+  /* прыжок */
+  if (play && jumpWish && S.y === 0) { S.vy = 10.5; jumpWish = 0; beep(260, 620, .18); puff(12, 2); }
+  if (S.y > 0 || S.vy > 0) {
+    S.vy -= 27 * dt; S.y += S.vy * dt;
+    if (S.y <= 0) { S.y = 0; S.vy = 0; puff(16, 2.4); }
+  }
+  hero.position.set(S.x, S.y, 0);
+
+  /* мир едет навстречу */
+  const d = v * dt;
+  snowTex.offset.y = (snowTex.offset.y + d / 20) % 1;
+  for (const r of rails) r.tex.offset.x = (r.tex.offset.x - r.s * d / 5) % 1;
+  S.side -= d;
+  if (S.side <= 0) {
+    for (const s of [-1, 1]) { if (!quiet(s)) put('tree', s * rnd(11, 26), -130 - S.side - d); put('post', s * FENCE, -130 - S.side - d); }
+    S.side += 5;
+  }
+  if (play) {
+    /* перед боссом дорога пустеет, чтобы бой был только с сердечками */
+    S.next -= d;
+    if (S.next <= 0) { S.next += GAP; if (S.dist < S.bossAt - 140) row(-130); }
+    if (!S.boss && S.dist >= S.bossAt) {
+      S.boss = {phase: 'in', form: Math.min(2, S.wins), /* pop ниже читает S.boss: подсказка висит дольше */ t: 0, hp: 3 + Math.min(2, S.wins), shot: 1, n: 0, x: 0, hit: 0, nod: 0};
+      boss.visible = true;
+      boss.scale.setScalar(S.boss.form === 2 ? 2.25 : 2.5);
+      forms.forEach((g, i) => g.visible = i === S.boss.form);
+      pop(['Лови золотые сердца!', 'Босс похорошел!', 'Проснулся демон!'][S.boss.form]);
+    }
+    if (S.boss) bossStep(dt);
+    storyStep();
+  }
+
+  let hits = 0;
+  for (let i = live.length; i--;) {
+    const o = live[i], u = o.userData;
+    if (u.type === 'heart' || u.type === 'gold') {
+      if (!play) continue;
+      if (u.back) {
+        /* пойманное золотое сердце летит обратно в босса */
+        const q = Math.min(1, u.q += dt * 2.2);
+        o.position.set(u.x0 + (boss.position.x - u.x0) * q, 1 + q * 5 + Math.sin(q * Math.PI) * 2, BOSS_Z * q);
+        o.rotation.y += dt * 14;
+        if (q === 1) { drop(i); hits++; }
+        continue;
+      }
+      o.position.z += u.vz * dt;
+      if (o.position.z < 0) o.position.x += u.vx * dt;
+      const far = clamp(-(o.position.z + 4) / 13, 0, 1);
+      o.position.y = .95 + far * far * 3.4;
+      o.rotation.y = Math.sin(S.t * 6) * .4;
+      const fire = u.type === 'heart' && o.children[2];
+      if (fire && fire.visible) for (let k = 1; k < fire.children.length; k++) {
+        const f = fire.children[k], h = f.userData.h = f.userData.h || f.scale.y;
+        f.scale.y = h * (1 + .3 * Math.sin(S.t * 23 + k * 2.1));
+      }
+    } else o.position.z += d;
+    if (u.type === 'fish') { o.rotation.y = S.t * 3; o.position.y = u.y + Math.sin(S.t * 4 + o.position.x) * .1; }
+    if (u.type.startsWith('story')) {
+      o.getObjectByName('love').position.y = Math.sin(S.t * 3) * .12;
+      if (!u.told && play && o.position.z > -75) { u.told = true; pop(CAPTION[+u.type.slice(5)], 2000); }
+      if (o.position.z > 24) drop(i);
+      continue;
+    }
+    if (u.type === 'life') {
+      if (play && S.lives >= FULL) { drop(i); continue; }
+      o.rotation.y = Math.sin(S.t * 3) * .6;
+    }
+    if (o.position.z > 14) { drop(i); continue; }
+    if (!play || u.done || !HIT[u.type]) continue;
+    const [rx, top, rz] = HIT[u.type];
+    if (Math.abs(o.position.z) > rz + .5 || Math.abs(o.position.x - S.x) > rx + .4) continue;
+    if (u.type === 'fish') {
+      if (Math.abs(S.y + .7 - o.position.y) > 1.35) continue;
+      S.fish++; bank++;
+      if (Object.keys(PRICES).some(k => PRICES[k] === bank && !mine(k))) pop('Хватает на новый скин!', 2200);
+      beep(700 + S.fish % 6 * 90, 1300, .12); drop(i);
+    } else if (u.type === 'life') {
+      if (S.y > 1.9) continue;
+      S.lives++; pop('+1 жизнь'); beep(520, 1050, .3, 'triangle'); drop(i);
+    } else if (u.type === 'gold') {
+      if (!S.boss || S.boss.phase !== 'fight') { drop(i); continue; }
+      Object.assign(u, {back: true, q: 0, x0: S.x}); beep(800, 1600, .15);
+    } else if (u.type === 'ramp') {
+      if (S.y > .8) continue;
+      u.done = true; S.y = Math.max(S.y, .1); S.vy = 14; pop('Полетели!'); beep(220, 900, .35, 'triangle'); puff(20, 3);
+    } else if (S.y < top && !S.hurt) {
+      u.done = true; S.lives--; S.hurt = 2.2; S.shake = 1; buzz(70); puff(40, 4); beep(170, 50, .3, 'square', .1);
+      if (u.type === 'heart') drop(i);
+      if (S.lives <= 0) { over(); return; }
+    }
+  }
+  /* после цикла: победа над боссом меняет сам список предметов */
+  while (hits--) bossHit();
+}
+
+let aim = 1.3;
+function animate(dt) {
+  const v = speed(), air = S.y > 0;
+  body.rotation.z += (-S.vx * .045 - body.rotation.z) * Math.min(1, dt * 12);
+  body.rotation.y += (-S.vx * .04 - body.rotation.y) * Math.min(1, dt * 12);
+  body.rotation.x += ((air ? clamp(S.vy * .04, -.45, .45) : 0) - body.rotation.x) * Math.min(1, dt * 10);
+  /* в меню пингвин поворачивается лицом, чтобы было видно скин */
+  const face = S.mode === 'menu' ? Math.PI + Math.sin(S.t * .7) * .45 : 0;
+  hero.rotation.y += (face - hero.rotation.y) * Math.min(1, dt * 7);
+  body.visible = !(S.hurt && S.mode === 'play' && Math.floor(S.t * 12) % 2);
+  wings.forEach(w => w.rotation.z = w.userData.s * (air ? .3 + Math.sin(S.t * 28) * .5 : .1 + Math.sin(S.t * 5) * .06));
+  flap(S.t, S.vx);
+  scarf.forEach(p => {
+    const i = p.userData.i;
+    p.position.y = 1.36 + Math.sin(S.t * 11 - i * 1.1) * .06 * (i + 1);
+    p.position.x = .2 + Math.sin(S.t * 7 - i * .9) * .04 * i - S.vx * .008 * i * i;
+  });
+  if (S.boss) {
+    const b = S.boss;
+    bossHead.rotation.x = Math.sin(b.nod * Math.PI) * .35;
+    bossHead.rotation.y = b.hit ? Math.sin(b.hit * 22) * .3 : clamp((S.x - b.x) * .05, -.4, .4);
+    bossHead.rotation.z = Math.sin(S.t * 2.2) * .05;
+    const lean = b.phase === 'fight' ? -Math.cos(b.t * .9) * .16 : 0;
+    boss.rotation.z += (lean - boss.rotation.z) * Math.min(1, dt * 5);
+    for (const m of blush) m.visible = b.hit > 0 || b.phase === 'out';
+  }
+  if (!air && v > 1 && Math.random() < dt * (18 + Math.abs(S.vx) * 5)) puff(2, 1.2 + Math.abs(S.vx) * .1);
+  for (let i = 0; i < spray.n; i++) {
+    const a = i * 3, q = spray.v[i];
+    if (spray.p[a + 1] < -1) continue;
+    q.y -= 9 * dt;
+    spray.p[a] += q.x * dt; spray.p[a + 1] += q.y * dt; spray.p[a + 2] += (q.z + v * .4) * dt;
+    if (spray.p[a + 1] < 0) spray.p[a + 1] = -99;
+  }
+  for (let i = 0; i < flakes.n; i++) {
+    const a = i * 3;
+    flakes.p[a + 1] -= 2.4 * dt; flakes.p[a + 2] += v * .7 * dt;
+    if (flakes.p[a + 1] < 0) flakes.p[a + 1] = 20;
+    if (flakes.p[a + 2] > 8) flakes.p[a + 2] = -60;
+  }
+  spray.g.attributes.position.needsUpdate = flakes.g.attributes.position.needsUpdate = true;
+
+  const tall = innerHeight > innerWidth, idle = S.mode === 'menu';
+  const k = calm ? 0 : S.shake * .35;
+  /* узкий экран: камера плотнее идёт за пингвином, иначе он уедет за кадр */
+  const tx = S.x * (tall ? .76 : .62), ty = idle ? 3.6 : tall ? 6.6 : 5, tz = idle ? 6.2 : tall ? 10.5 : 7.8;
+  const e = Math.min(1, dt * 6);
+  cam.position.x += (tx - cam.position.x) * e;
+  cam.position.y += (ty + S.y * .3 - cam.position.y) * e;
+  cam.position.z += (tz - cam.position.z) * e;
+  /* на телефоне часть меню внизу, поэтому пингвин в нём показан выше */
+  aim += ((idle && (tall || innerHeight < 480) ? -.9 : 1.3) - aim) * e;
+  cam.lookAt(cam.position.x * (tall ? 1 : .9) + rnd(-k, k), aim + rnd(-k, k), -8);
+}
+
+/* ---------- Управление ---------- */
+const jump = () => jumpWish = .14;
+const map = {ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r'};
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (map[e.code]) { keys[map[e.code]] = true; drag = null; e.preventDefault(); }
+  if (['Space', 'ArrowUp', 'KeyW'].includes(e.code) && S.mode === 'play') { if (!e.repeat) jump(); e.preventDefault(); }
+  if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) S.mode === 'pause' ? start() : pause();
+});
+addEventListener('keyup', e => { if (map[e.code]) keys[map[e.code]] = false; });
+$('c').addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const finger = e.pointerType !== 'mouse';
+  if (S.mode !== 'play' || (finger && ctl === 'pad')) return;
+  if (drag) { if (finger) jump(); return; } /* второй палец: прыжок */
+  if (!keys.l && !keys.r) drag = {id: e.pointerId, sx: e.clientX, from: S.x, x: S.x, y: e.clientY, t: e.timeStamp, tap: finger, x0: e.clientX, y0: e.clientY, t0: e.timeStamp};
+});
+addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 12) drag.tap = false;
+  const k = 20 / Math.min(innerWidth, 520), x = drag.from + (e.clientX - drag.sx) * k;
+  drag.x = clamp(x, -EDGE, EDGE);
+  /* палец ушёл за край дороги: обратный ход должен сработать сразу */
+  if (x !== drag.x) { drag.from = drag.x; drag.sx = e.clientX; }
+  if (e.timeStamp - drag.t > 160) { drag.y = e.clientY; drag.t = e.timeStamp; }
+  if (drag.y - e.clientY > 36) { jump(); drag.y = e.clientY; }
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  if (n === 'pointerup' && drag.tap && e.timeStamp - drag.t0 < 250) jump(); /* короткое касание: прыжок */
+  drag = null;
+});
+/* кнопки для телефона: можно рулить одним пальцем и прыгать другим */
+let ctl = store.get('ctl') === 'touch' ? 'touch' : 'pad';
+function control(kind) {
+  ctl = kind; document.body.dataset.ctl = kind;
+  for (const b of document.querySelectorAll('#ctl button')) b.setAttribute('aria-pressed', b.dataset.ctl === kind);
+  if (document.body.classList.contains('touch')) $('keys').textContent = kind === 'pad'
+    ? 'Рулить: стрелки внизу экрана. Прыжок: красная кнопка.'
+    : 'Веди пальцем влево и вправо. Прыжок: коснись экрана.';
+}
+for (const b of document.querySelectorAll('#ctl button')) b.onclick = () => { control(b.dataset.ctl); store.set('ctl', ctl); };
+const touch = () => {
+  document.body.classList.add('touch');
+  control(ctl);
+  $('full').hidden = !document.fullscreenEnabled;
+};
+if (matchMedia('(pointer: coarse)').matches) touch();
+else addEventListener('touchstart', touch, {once: true, passive: true});
+for (const [id, press] of [['left', on => keys.l = on], ['right', on => keys.r = on], ['up', on => on && jump()]]) {
+  const b = $(id);
+  const set = on => { b.classList.toggle('on', on); press(on); };
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (id !== 'up') drag = null;
+    try { b.setPointerCapture(e.pointerId); } catch {}
+    set(true);
+  });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => set(false));
+}
+addEventListener('contextmenu', e => e.preventDefault());
+$('full').onclick = async () => {
+  try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); }
+  catch { $('full').hidden = true; }
+};
+document.addEventListener('fullscreenchange', () => $('full').title = $('full').ariaLabel = document.fullscreenElement ? 'Свернуть' : 'На весь экран');
+$('go').onclick = start;
+$('pause').onclick = () => { $('pause').blur(); S.mode === 'pause' ? start() : pause(); };
+addEventListener('blur', () => { keys.l = keys.r = false; drag = null; pause(); });
+document.addEventListener('visibilitychange', () => document.hidden && pause());
+addEventListener('pagehide', save);
+
+function size() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  cam.aspect = innerWidth / innerHeight;
+  cam.fov = innerHeight > innerWidth ? 68 : 58;
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', size);
+size();
+
+/* ---------- Запуск ---------- */
+for (let z = 5; z > -130; z -= 5) for (const s of [-1, 1]) { put('tree', s * rnd(11, 26), z); put('post', s * FENCE, z); }
+cam.position.set(0, 3.6, 6.2);
+menu('Пингвин с горки', best ? `Собирай рыбу и готовься к боссу на 600 метрах. Рекорд: ${best}.` : 'Собирай рыбу и не врезайся. На 600 метрах ждёт босс.', 'Поехали');
+
+/* сцены собираются заранее, пока открыто меню, чтобы не дёргаться на ходу */
+(function warm(i) {
+  if (i < STORIES.length) setTimeout(() => { build('story' + i); warm(i + 1); }, 80);
+})(0);
+
+const hot = self.claude?.hot;
+hot?.snapshot(() => ({dist: S.dist, fish: S.fish, lives: S.lives, bonus: S.bonus, wins: S.wins, bossAt: S.bossAt, on: S.mode === 'play' || S.mode === 'pause'}));
+const back = d => {
+  if (!d?.on) return;
+  start();
+  Object.assign(S, {dist: +d.dist || 0, fish: +d.fish || 0, lives: +d.lives || 3, bonus: +d.bonus || 0, wins: +d.wins || 0, bossAt: +d.bossAt || (+d.dist || 0) + 600});
+  pause();
+};
+hot?.ready ? hot.ready(back) : back(hot?.data);
+
+let last = 0, slow = .016, calmUntil = 0;
+renderer.setAnimationLoop(now => {
+  const raw = (now - last) / 1000 || 0, dt = Math.min(.05, raw);
+  last = now;
+  /* телефон не успевает: снижаем чёткость, а не скорость игры */
+  if (S.mode === 'play' && raw < .2) {
+    slow += (raw - slow) * .03;
+    if (slow > .026 && ratio > 1 && now > calmUntil) {
+      ratio = Math.max(1, ratio - .35); slow = .016; calmUntil = now + 2500;
+      renderer.setPixelRatio(ratio); size();
+    }
+  }
+  if (S.mode !== 'pause') {
+    /* мелкие шаги: на большой скорости нельзя пролететь сквозь ёлку */
+    const n = Math.ceil(dt * 120);
+    for (let i = 0; i < n; i++) step(dt / n);
+    animate(dt);
+  }
+  hud();
+  renderer.render(scene, cam);
+});
+self.penguin = {wear, forms, S, live, keys, jump, step, boss, bossHead, cam, scene, renderer}; /* удобно крутить из консоли */
+}
+}
+</script>
+</body>
+</html>
